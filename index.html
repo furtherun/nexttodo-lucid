@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  </head>
+  <body>
+    <!-- 尽览：搜索 + 六宫格 + 我的列表 -->
+    <main id="home" class="view">
+      <input id="search" class="search" type="search" autocomplete="off" data-search="home" placeholder="搜索" aria-label="搜索" />
+      <div id="home-body" class="home-body">
+        <div class="grid" id="stats"></div>
+        <div class="section-head">
+          <span id="lists-title">我的列表</span>
+          <button id="edit-lists" class="link" type="button">编辑</button>
+        </div>
+        <nt-card id="lists-card"></nt-card>
+        <div id="add-list-form" class="add-form" hidden>
+          <input id="add-list-input" type="text" maxlength="60" autocomplete="off" placeholder="新列表名称" aria-label="新列表名称" />
+          <nt-button id="add-list-ok">添加</nt-button>
+          <button id="add-list-cancel" class="link" type="button">取消</button>
+        </div>
+        <button id="add-list" class="link add-list" type="button">添加列表</button>
+      </div>
+      <div id="search-results" class="search-results" data-results="home" hidden></div>
+    </main>
+
+    <!-- 子页：今天的三段（有事项的时段成卡片；空时段灰标题，点标题进入编辑） -->
+    <main id="today" class="view" hidden>
+      <div class="today-top">
+        <h1 class="page-title" id="today-title">今天</h1>
+        <button id="plan-today" class="plan-today-link" type="button">规划今天</button>
+      </div>
+      <input class="search" type="search" autocomplete="off" data-search="today" placeholder="搜索" aria-label="搜索" />
+      <div id="today-results" class="search-results" data-results="today" hidden></div>
+      <div id="today-slots"></div>
+    </main>
+
+    <!-- 子页：计划（未来一年；有事项的日期成卡片；空日期灰标题） -->
+    <main id="plan" class="view" hidden>
+      <h1 class="page-title" id="plan-title">计划</h1>
+      <input class="search" type="search" autocomplete="off" data-search="plan" placeholder="搜索" aria-label="搜索" />
+      <div id="plan-results" class="search-results" data-results="plan" hidden></div>
+      <div id="plan-groups"></div>
+    </main>
+
+    <!-- 子页：板块（全部 / 旗标 / 紧急 / 完成 / 文件夹） -->
+    <main id="board" class="view" hidden>
+      <h1 class="page-title" id="board-title"></h1>
+      <input class="search" type="search" autocomplete="off" data-search="board" placeholder="搜索" aria-label="搜索" />
+      <div id="board-results" class="search-results" data-results="board" hidden></div>
+      <div id="board-body"></div>
+    </main>
+
+    <!-- 右下角悬浮加号：点开宿主原生对话框「添加事项」（今天 / 旗标 / 紧急 / 全部 / 每个列表页快捷添加） -->
+    <button id="fab" class="fab" type="button" hidden aria-label="添加事项">
+      <nt-icon name="plus" size="26"></nt-icon>
+    </button>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

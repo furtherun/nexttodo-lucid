@@ -1,0 +1,59 @@
+{
+  "name": { "zh": "尽览", "en": "Lucid" },
+  "description": {
+    "zh": "一屏看清：今天三段、计划、全部、旗标、紧急、完成与文件夹，支持搜索。",
+    "en": "An at-a-glance board: today in three slots, planned, all, flagged, urgent, done, folders and search."
+  },
+  "author": { "name": "furtherun", "url": "https://github.com/furtherun" },
+  "version": "2.2.0",
+  "api": "1.3",
+  "categories": ["view", "reminder", "theme"],
+  "icon": "icon.svg",
+  "screenshots": [
+    "screenshots/01-home.jpg",
+    "screenshots/02-today.jpg",
+    "screenshots/03-plan.jpg",
+    "screenshots/04-quick-add.jpg",
+    "screenshots/05-dark.jpg"
+  ],
+  "screens": ["phone", "computer"],
+  "permissions": ["read", "write", "ai"],
+  "pages": [
+    { "id": "overview", "title": { "zh": "尽览", "en": "Lucid" }, "icon": "icon.svg", "file": "index.html" }
+  ],
+  "dialogs": [
+    { "id": "quick-add", "file": "dialogs/quick-add.html" },
+    { "id": "plan-today", "file": "dialogs/plan-today.html" },
+    { "id": "tags", "file": "dialogs/tags.html" }
+  ],
+  "settings": "settings.html",
+  "themes": [
+    {
+      "id": "reminders",
+      "name": { "zh": "提醒风格", "en": "Reminders style" },
+      "base": "default",
+      "light": { "accent": "#0B62D9" },
+      "dark": { "accent": "#4DA3FF" },
+      "style": {
+        "radius": { "card": 18, "control": 12, "dialog": 24 },
+        "cards": "inset",
+        "edge": "line",
+        "separators": "inset",
+        "controls": "default",
+        "title": { "weight": 700, "tracking": -1 },
+        "icons": "regular",
+        "rows": { "look": "cards", "density": "relaxed", "done": "strike" },
+        "checkbox": { "shape": "circle", "stroke": 2, "mark": "check" },
+        "badges": "tonal",
+        "text": { "weight": 400, "leading": "relaxed" },
+        "bar": { "look": "floating", "marker": "pill" },
+        "panels": "floating",
+        "buttons": "filled",
+        "inputs": "filled",
+        "today": "circle",
+        "motion": { "look": "default", "speed": 100 },
+        "done": "pop"
+      }
+    }
+  ]
+}

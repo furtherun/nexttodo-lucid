@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <main id="settings">
+      <nt-card id="card-show">
+        <nt-row>
+          <span id="label-show-existing"></span>
+          <nt-switch id="switch-show-existing" slot="end"></nt-switch>
+        </nt-row>
+        <p id="show-desc" slot="note"></p>
+      </nt-card>
+
+      <nt-card id="card-slots">
+        <nt-row>
+          <span id="label-morning"></span>
+          <nt-time id="time-morning" slot="end"></nt-time>
+        </nt-row>
+        <nt-row>
+          <span id="label-afternoon"></span>
+          <nt-time id="time-afternoon" slot="end"></nt-time>
+        </nt-row>
+        <nt-row>
+          <span id="label-evening"></span>
+          <nt-time id="time-evening" slot="end"></nt-time>
+        </nt-row>
+        <p id="desc" slot="note"></p>
+      </nt-card>
+
+      <nt-card id="card-monthday">
+        <nt-row>
+          <span id="label-monthday"></span>
+          <nt-select id="select-monthday" slot="end"></nt-select>
+        </nt-row>
+        <nt-row id="row-fixed-day" hidden>
+          <span id="label-fixed-day"></span>
+          <input id="input-fixed-day" class="settings-input" slot="end" type="number" min="1" max="31" />
+        </nt-row>
+        <p id="monthday-desc" slot="note"></p>
+      </nt-card>
+    </main>
+    <script type="module" src="./src/settings.ts"></script>
+  </body>
+</html>

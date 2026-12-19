@@ -1,0 +1,1542 @@
+/* ============================================================
+ * 尽览 Lucid · 页面样式
+ * 只用 --nt-* 主题变量与 color-mix 派生色，浅色 / 深色 / 各种主题自动跟着变。
+ * ========================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--nt-font);
+  color: var(--nt-text);
+  background: transparent;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+/* ===== 页面骨架 ===== */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space);
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: calc(var(--nt-space) + 4px) var(--nt-space) calc(92px + env(safe-area-inset-bottom, 0px));
+}
+.view[hidden] {
+  display: none;
+}
+
+.page-title {
+  margin: 0;
+  padding: 2px 4px 4px;
+  font-family: var(--nt-title-font);
+  font-size: 32px;
+  font-weight: var(--nt-title-weight, 700);
+  line-height: 1.12;
+  letter-spacing: var(--nt-title-tracking, -0.02em);
+  color: var(--nt-text);
+}
+
+/* 子页大标题用对应宫格的近似色：今天=蓝、计划=靛蓝（其余板块由脚本设置） */
+#today .page-title {
+  color: color-mix(in oklab, var(--nt-color-blue) 88%, var(--nt-text));
+}
+#plan .page-title {
+  color: color-mix(in oklab, var(--nt-color-indigo) 86%, var(--nt-text));
+}
+
+/* 今天页顶部：标题 + 右侧小字「规划今天」 */
+.today-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.plan-today-link {
+  flex: none;
+  min-height: 36px;
+  margin: 0 -8px 2px 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-today-link:active {
+  background: var(--nt-press);
+}
+.plan-today-link:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+
+/* ===== 首页 · 搜索 ===== */
+
+.search {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 70%, transparent);
+  border-radius: calc(var(--nt-radius) + 2px);
+  background: color-mix(in oklab, var(--nt-surface-container) 84%, transparent);
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.search::placeholder {
+  color: var(--nt-outline);
+}
+.search:focus {
+  border-color: var(--nt-primary);
+  background: var(--nt-surface-container);
+}
+
+.home-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space);
+}
+.home-body[hidden] {
+  display: none;
+}
+
+/* ===== 首页 · 六宫格（色调玻璃 + 渐变图标） ===== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tile {
+  --tint: var(--nt-primary);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  row-gap: 10px;
+  min-height: 108px;
+  padding: 12px;
+  border: 1px solid color-mix(in oklab, var(--tint) 24%, var(--nt-outline-variant));
+  border-radius: calc(var(--nt-radius) + 2px);
+  background:
+    radial-gradient(125% 110% at 100% 0%, color-mix(in oklab, var(--tint) 26%, transparent) 0%, transparent 58%),
+    linear-gradient(
+      160deg,
+      color-mix(in oklab, var(--tint) 10%, var(--nt-surface-container)) 0%,
+      color-mix(in oklab, var(--tint) 5%, var(--nt-surface-low)) 100%
+    );
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--nt-card-edge);
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(90% 70% at 12% 0%, color-mix(in oklab, var(--tint) 30%, transparent) 0%, transparent 70%);
+  opacity: 0.55;
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--nt-surface) 60%, transparent);
+}
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--tint) 42%, var(--nt-outline-variant));
+  }
+}
+.tile:active {
+  transform: scale(0.965);
+  transition-duration: 0.1s;
+}
+.tile:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+
+.tile-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: color-mix(in oklab, var(--tint) 74%, var(--nt-text));
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--tint) 30%, var(--nt-surface)) 0%,
+    color-mix(in oklab, var(--tint) 14%, var(--nt-surface-container)) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--tint) 24%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--nt-surface) 70%, transparent);
+}
+.tile-icon nt-icon {
+  color: inherit;
+}
+
+/* 「今天」的小日历牌：上面装订条 + 下面日期数字，每天自动更新 */
+.cal {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--nt-surface);
+  border: 1.5px solid color-mix(in oklab, var(--tint) 58%, var(--nt-text));
+  box-shadow: 0 2px 5px color-mix(in oklab, var(--tint) 30%, transparent);
+}
+.cal-top {
+  position: relative;
+  flex: none;
+  height: 9px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--tint) 86%, var(--nt-text)) 0%,
+    color-mix(in oklab, var(--tint) 72%, var(--nt-text)) 100%
+  );
+}
+.cal-top::before,
+.cal-top::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  width: 3px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--nt-surface);
+}
+.cal-top::before {
+  left: 7px;
+}
+.cal-top::after {
+  right: 7px;
+}
+.cal-day {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--nt-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-num {
+  justify-self: end;
+  padding-top: 3px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--nt-text);
+  font-variant-numeric: tabular-nums;
+}
+.tile-label {
+  grid-column: 1 / -1;
+  align-self: end;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--nt-text-variant);
+}
+
+/* ===== 首页 · 我的列表 ===== */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nt-text);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 -8px 0 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.link:active {
+  background: var(--nt-press);
+}
+
+.add-list {
+  align-self: center;
+  margin-top: calc(var(--nt-space) * -0.5);
+}
+
+.folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+/* 首页列表拖动排序：整行浮起跟随手指 */
+nt-row.folder-dragging {
+  position: relative;
+  z-index: 5;
+  border-radius: var(--nt-radius);
+  background: var(--nt-surface-low);
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--nt-inverse-surface) 16%, transparent),
+    0 14px 32px color-mix(in oklab, var(--nt-inverse-surface) 24%, transparent);
+}
+.folder-count {
+  font-size: 13px;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+.folder-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--nt-text-variant);
+}
+.icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nt-text-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.icon-btn:active {
+  background: var(--nt-press);
+}
+.icon-btn.danger {
+  color: var(--nt-error);
+}
+.rename-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.add-form[hidden] {
+  display: none;
+}
+.add-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ===== 今天 / 计划：时段、日期分组 ===== */
+
+#today-slots,
+#plan-groups,
+#board-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#plan-groups {
+  gap: 8px;
+}
+
+.acc,
+.plan-item {
+  border-radius: var(--nt-radius);
+  border: 1px solid transparent;
+  transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+/* 有内容（或正在编辑）的时段 / 日期才是卡片；空的只留一行标题 */
+.acc.has,
+.acc.editing,
+.plan-item.has,
+.plan-item.editing {
+  overflow: hidden;
+  background: var(--nt-group);
+  border-color: color-mix(in oklab, var(--nt-outline-variant) 60%, transparent);
+  box-shadow: var(--nt-card-edge);
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+}
+
+.acc-head,
+.plan-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.acc-head:active,
+.plan-head:active {
+  background: var(--nt-press);
+}
+.acc-head:focus-visible,
+.plan-head:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+
+/* 标题前的小圆点：有内容 / 编辑中亮起，空时段留透明占位保持对齐 */
+.acc-head::before,
+.plan-head::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+.acc.has .acc-head::before,
+.acc.editing .acc-head::before {
+  background: color-mix(in oklab, var(--nt-color-blue) 85%, var(--nt-text));
+}
+.plan-item.has .plan-head::before,
+.plan-item.editing .plan-head::before {
+  background: color-mix(in oklab, var(--nt-color-indigo) 85%, var(--nt-text));
+}
+
+.acc-title,
+.plan-label {
+  color: var(--nt-text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acc-title {
+  flex: none;
+}
+.plan-label {
+  flex: 0 1 auto;
+}
+
+/* 空时段标题灰显（夜间模式跟着 --nt-text-variant 变浅灰，仍然区分得开） */
+.acc.empty:not(.editing) .acc-title,
+.plan-item.empty:not(.editing) .plan-label {
+  color: var(--nt-text-variant);
+  font-weight: 500;
+}
+
+.acc-count,
+.plan-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.acc-count {
+  color: color-mix(in oklab, var(--nt-color-blue) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-blue) 16%, var(--nt-surface-container));
+}
+.plan-dot {
+  margin-left: auto;
+  color: color-mix(in oklab, var(--nt-color-indigo) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-indigo) 15%, var(--nt-surface-container));
+}
+.plan-today {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--nt-color-blue) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-blue) 15%, var(--nt-surface-container));
+}
+
+.acc-body,
+.plan-body {
+  display: flex;
+  flex-direction: column;
+}
+/* 空且没在编辑：标题下面什么都不显示，不占一行空输入 */
+.acc.empty:not(.editing) .acc-body,
+.plan-item.empty:not(.editing) .plan-body {
+  display: none;
+}
+
+/* ===== 事项卡片与自绘事项行（勾选、左右滑、长按拖动排序） ===== */
+
+.task-card {
+  border-radius: var(--nt-radius);
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 60%, transparent);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge);
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+  overflow: hidden;
+}
+.task-list {
+  display: flex;
+  flex-direction: column;
+}
+/* 已在外层卡片（时段、计划日期）里：不再套一层边框与阴影 */
+.acc .task-card,
+.plan-item .task-card {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+.task-row {
+  position: relative;
+  overflow: hidden;
+  background: var(--nt-surface-low);
+}
+.task-row + .task-row .row-front {
+  border-top: 0.5px solid var(--nt-outline-variant);
+}
+
+/* 前景：勾选 + 标题 / 元信息；滑动时整体平移露出背后的操作 */
+.row-front {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 9px 12px 9px 6px;
+  background: var(--nt-group);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s ease;
+}
+.task-row.is-done .row-front {
+  background: color-mix(in oklab, var(--nt-group) 94%, var(--nt-surface-container));
+}
+.row-front:has(.row-body:focus-visible) {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+
+.row-check {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nt-outline);
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.12s ease;
+}
+.row-check:active {
+  transform: scale(0.9);
+}
+.row-check.done {
+  color: color-mix(in oklab, var(--nt-color-green) 84%, var(--nt-text));
+}
+.row-check:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -4px;
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 1px 0;
+  cursor: pointer;
+  outline: none;
+}
+.row-title {
+  font-size: 15px;
+  line-height: 1.38;
+  color: var(--nt-text);
+  overflow-wrap: anywhere;
+}
+.task-row.is-done .row-title {
+  color: var(--nt-outline);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+.row-due.overdue {
+  color: color-mix(in oklab, var(--nt-color-red) 86%, var(--nt-text));
+  font-weight: 600;
+}
+.row-ico {
+  display: inline-flex;
+  align-items: center;
+  color: var(--nt-outline);
+}
+.row-ico nt-icon {
+  color: inherit;
+}
+.row-folder {
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--nt-text-variant);
+  background: color-mix(in oklab, var(--nt-surface-container) 82%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--nt-primary) 78%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-primary) 14%, var(--nt-surface));
+}
+
+/* 长按 / 鼠标拖动排序中：整行浮起跟随手指 */
+.task-row.dragging {
+  z-index: 5;
+  overflow: visible;
+  border-radius: 14px;
+  background: var(--nt-group);
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--nt-inverse-surface) 16%, transparent),
+    0 14px 32px color-mix(in oklab, var(--nt-inverse-surface) 24%, transparent);
+}
+.task-row.dragging .row-front {
+  border-radius: 14px;
+  border-top-color: transparent;
+  background: var(--nt-group);
+}
+
+/* 已逾期板块（今天 / 计划顶部） */
+.acc.overdue-block {
+  border-color: color-mix(in oklab, var(--nt-color-red) 24%, var(--nt-outline-variant));
+}
+.overdue-head {
+  cursor: default;
+}
+.overdue-head:active {
+  background: none;
+}
+.acc.has.overdue-block .acc-head::before {
+  background: color-mix(in oklab, var(--nt-color-red) 86%, var(--nt-text));
+}
+.overdue-head .acc-title {
+  color: color-mix(in oklab, var(--nt-color-red) 84%, var(--nt-text));
+  font-weight: 700;
+}
+.overdue-count {
+  margin-left: 0;
+  color: color-mix(in oklab, var(--nt-color-red) 84%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-red) 15%, var(--nt-surface-container));
+}
+.overdue-move {
+  flex: none;
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--nt-color-red) 14%, var(--nt-surface));
+  color: color-mix(in oklab, var(--nt-color-red) 82%, var(--nt-text));
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.overdue-move:active {
+  background: color-mix(in oklab, var(--nt-color-red) 24%, var(--nt-surface));
+}
+.overdue-move:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.overdue-move:focus-visible {
+  outline: 2px solid var(--nt-color-red);
+  outline-offset: 2px;
+}
+
+/* 今天页里没时间的事项：只放一张列表卡片，不加标题，排在上午上面 */
+.acc.untimed-block {
+  border-color: color-mix(in oklab, var(--nt-outline-variant) 65%, transparent);
+}
+.untimed-body {
+  padding: 0;
+}
+
+/* 板块内分节（旗标按标签）与完成页工具条 */
+.task-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.task-section-head {
+  padding: 2px 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nt-text-variant);
+}
+.done-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 4px 0 6px;
+}
+.done-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+.done-clear {
+  margin: 0 -8px 0 0;
+  color: color-mix(in oklab, var(--nt-color-red) 82%, var(--nt-text));
+  font-weight: 600;
+}
+.done-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 0;
+}
+.done-sec-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 计划：有内容且未编辑时显示「添加事项」行，编辑时换成编辑区 */
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0 0 var(--nt-radius) var(--nt-radius);
+  background: none;
+  color: var(--nt-text-variant);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.add-row .add-circle {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px dashed color-mix(in oklab, var(--nt-outline) 62%, transparent);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+.add-row:active {
+  background: var(--nt-press);
+}
+.add-row nt-icon {
+  flex: none;
+}
+.plan-item:not(.editing) .composer-wrap {
+  display: none;
+}
+.plan-item.editing .add-row {
+  display: none;
+}
+
+/* ===== 行内编辑区 ===== */
+
+.composer-wrap {
+  padding: 0 14px 10px;
+}
+.acc-body > .composer-wrap,
+.plan-body > .composer-wrap {
+  border-top: 0.5px solid var(--nt-outline-variant);
+  padding-top: 6px;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.composer-check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px dashed color-mix(in oklab, var(--nt-outline) 72%, transparent);
+  border-radius: 50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.composer-input::placeholder {
+  color: var(--nt-outline);
+}
+.composer-ai {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--nt-primary) 10%, transparent);
+  color: var(--nt-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+.composer-ai:active {
+  transform: scale(0.92);
+}
+.composer-ai:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.composer-ai:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.composer-ai.busy nt-icon {
+  animation: ai-spin 0.9s linear infinite;
+}
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* AI 与「加入列表」按钮：只在真正进入输入（聚焦）时才显示，折叠的「添加事项」行不显示 */
+.composer:not(.editing) .composer-ai,
+.composer:not(.editing) .composer-send {
+  display: none;
+}
+
+.composer-send {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+}
+.composer-send:active {
+  transform: scale(0.92);
+}
+.composer-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.composer-send:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+
+.composer-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 34px;
+  padding: 10px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 45%, transparent);
+  border-radius: calc(var(--nt-radius-small) + 2px);
+  background: color-mix(in oklab, var(--nt-surface-container) 78%, transparent);
+}
+.composer:not(.editing) .composer-extra {
+  display: none;
+}
+
+.composer-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.composer-chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+button.chip {
+  cursor: pointer;
+}
+button.chip:active {
+  filter: brightness(0.94);
+}
+.chip.unset {
+  background: color-mix(in oklab, var(--nt-outline-variant) 30%, var(--nt-surface));
+  color: var(--nt-text-variant);
+}
+button.chip.unset:active {
+  background: color-mix(in oklab, var(--nt-outline-variant) 44%, var(--nt-surface));
+}
+.chip nt-icon {
+  flex: none;
+  opacity: 0.9;
+}
+.chip > span {
+  min-width: 0;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-time {
+  padding-right: 4px;
+}
+
+.composer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tool {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--nt-surface-container) 80%, transparent);
+  color: var(--nt-text-variant);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.tool:active {
+  transform: scale(0.94);
+}
+.tool.on {
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+}
+
+/* ===== 右下角悬浮加号与底部快捷添加面板 ===== */
+
+.fab {
+  position: fixed;
+  right: max(calc(18px + env(safe-area-inset-right, 0px)), calc((100vw - 820px) / 2 + 12px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: 56px;
+  height: 56px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--nt-inverse-surface) 20%, transparent),
+    0 12px 26px color-mix(in oklab, var(--nt-primary) 36%, transparent);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.fab[hidden] {
+  display: none;
+}
+.fab:active {
+  transform: scale(0.93);
+}
+.fab:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 3px;
+}
+.fab nt-icon {
+  color: inherit;
+}
+
+/* ===== 对话框内容（标题栏、遮罩与手机上的底部面板都由宿主 nt.ui.dialog 提供） ===== */
+
+html.dlg-page body {
+  margin: 0;
+  background: transparent;
+}
+.dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.dlg-quick {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+.dlg-quick .composer-row {
+  min-height: 50px;
+}
+.dlg-quick .composer-input {
+  height: 50px;
+  min-height: 50px;
+}
+.dlg-quick .composer-extra {
+  margin-left: 0;
+}
+
+/* 「规划今天」对话框内容：说明 + 待规划事项列表 + 三个快捷键 */
+.dlg-dayplan {
+  gap: 4px;
+}
+.dayplan-note {
+  margin: 0;
+  padding: 0 2px 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--nt-text-variant);
+}
+.dayplan-body {
+  min-height: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.dayplan-list {
+  display: flex;
+  flex-direction: column;
+}
+.dayplan-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 2px;
+}
+.dayplan-row + .dayplan-row {
+  border-top: 0.5px solid var(--nt-outline-variant);
+}
+.dayplan-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dayplan-title {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--nt-text);
+  overflow-wrap: anywhere;
+}
+.dayplan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--nt-text-variant);
+}
+.dayplan-acts {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+.dayplan-act {
+  width: 50px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: color-mix(in oklab, var(--nt-surface-container) 88%, transparent);
+  color: var(--nt-text-variant);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.dayplan-act nt-icon {
+  color: inherit;
+}
+.dayplan-act span {
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dayplan-act:active {
+  transform: scale(0.94);
+}
+.dayplan-act:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dayplan-act:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+.dayplan-act.act-today {
+  color: color-mix(in oklab, var(--nt-color-blue) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-blue) 12%, var(--nt-surface));
+}
+.dayplan-act.act-date {
+  color: color-mix(in oklab, var(--nt-color-indigo) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-indigo) 12%, var(--nt-surface));
+}
+.dayplan-act.act-complete {
+  color: color-mix(in oklab, var(--nt-color-green) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-green) 12%, var(--nt-surface));
+}
+
+/* ===== 「选择标签」对话框内容 ===== */
+
+.dlg-tags {
+  gap: 12px;
+}
+.tag-list {
+  min-height: 40px;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 0;
+}
+.tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.tag-option nt-icon {
+  color: inherit;
+}
+.tag-option.on {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--nt-primary) 16%, var(--nt-surface));
+  color: color-mix(in oklab, var(--nt-primary) 82%, var(--nt-text));
+  font-weight: 600;
+}
+.tag-option:active {
+  background: var(--nt-press);
+}
+.tag-option:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.tag-empty {
+  padding: 18px 4px;
+  font-size: 13px;
+  color: var(--nt-text-variant);
+  text-align: center;
+}
+.tag-new {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 8px 4px 16px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
+  border-radius: 999px;
+  background: var(--nt-surface);
+  transition: border-color 0.16s ease;
+}
+.tag-new:focus-within {
+  border-color: var(--nt-primary);
+}
+.tag-new-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tag-new-input::placeholder {
+  color: var(--nt-outline);
+}
+.tag-new-add {
+  flex: none;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+.dlg-btn {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--nt-radius-button, 14px);
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.16s ease;
+}
+.dlg-btn:active {
+  transform: scale(0.97);
+}
+.dlg-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dlg-btn:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+
+/* ===== 搜索结果（每页顶部搜索框下） ===== */
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search-results[hidden] {
+  display: none;
+}
+.search-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--nt-text-variant);
+}
+.search-done-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.search-toggle {
+  flex: none;
+  min-height: 34px;
+  margin: 0 -8px 0 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.search-toggle:active {
+  background: var(--nt-press);
+}
+.search-toggle:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+.search-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.search-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nt-text-variant);
+}
+.search-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-root-ico {
+  flex: none;
+  color: var(--nt-outline);
+}
+.search-hint {
+  padding: 4px 6px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nt-text-variant);
+}
+
+/* ===== 设置页（分组卡片与说明文字交给宿主 nt-card 的 label / note 槽） ===== */
+
+#settings {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));
+}
+#settings p {
+  margin: 0;
+}
+.settings-input {
+  width: 96px;
+  max-width: 44vw;
+  text-align: end;
+}
+
+/* ===== 窄屏 / 手机（含 iQOO 15 等 360–430dp 安卓机） ===== */
+
+@media (max-width: 400px) {
+  .grid {
+    gap: 8px;
+  }
+  .tile {
+    min-height: 100px;
+    padding: 10px;
+    row-gap: 8px;
+    border-radius: calc(var(--nt-radius) + 1px);
+  }
+  .tile::after {
+    box-shadow: none;
+  }
+  .tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+  .cal {
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+  }
+  .cal-top {
+    height: 8px;
+  }
+  .cal-top::before {
+    left: 6px;
+  }
+  .cal-top::after {
+    right: 6px;
+  }
+  .cal-day {
+    font-size: 12px;
+  }
+  .tile-num {
+    padding-top: 2px;
+    font-size: 25px;
+  }
+  .tile-label {
+    font-size: 12.5px;
+  }
+  .page-title {
+    font-size: 28px;
+  }
+  .composer-extra {
+    margin-left: 0;
+    padding: 8px;
+  }
+  .composer-wrap {
+    padding: 0 12px 10px;
+  }
+  .dlg {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .dayplan-row {
+    gap: 6px;
+  }
+  .dayplan-act {
+    width: 46px;
+  }
+}
+
+html.narrow .view {
+  padding-left: var(--nt-space);
+  padding-right: var(--nt-space);
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
