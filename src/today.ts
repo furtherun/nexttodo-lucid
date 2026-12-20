@@ -111,6 +111,8 @@ export function renderToday(slots: Record<Slot, string>, tasks: Task[], showExis
       date: today,
       time: timeOf(slots, slot),
       editing,
+      // 虚圈后面留白：不写「添加事项」，和上面已有事项的实圈对齐
+      placeholder: "",
       onAdded: () => drawToday(),
     });
     const wrap = document.createElement("div");

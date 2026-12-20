@@ -57,6 +57,7 @@ button {
 #plan .page-title {
   color: color-mix(in oklab, var(--nt-color-indigo) 86%, var(--nt-text));
 }
+
 /* 计划 / 板块页：标题 + 右侧「多选」按钮 */
 .page-head {
   display: flex;
@@ -1131,155 +1132,6 @@ html.batch-selecting .view {
   }
 }
 
-/* ===== 长按 / 更多动作菜单（带图标的动作列表） ===== */
-
-.action-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 160;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: color-mix(in oklab, var(--nt-inverse-surface) 38%, transparent);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  opacity: 1;
-  transition: opacity 0.18s ease;
-}
-.action-scrim.closing {
-  opacity: 0;
-  pointer-events: none;
-}
-.action-panel {
-  width: min(100%, 320px);
-  max-height: calc(100dvh - 40px);
-  display: flex;
-  flex-direction: column;
-  padding: 8px;
-  border-radius: calc(var(--nt-radius) + 6px);
-  background: var(--nt-surface-high, var(--nt-surface-container));
-  color: var(--nt-text);
-  box-shadow: 0 4px 12px color-mix(in oklab, var(--nt-inverse-surface) 18%, transparent),
-    0 20px 48px color-mix(in oklab, var(--nt-inverse-surface) 28%, transparent);
-  overflow: hidden;
-  animation: action-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.action-title {
-  padding: 10px 12px 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--nt-text-variant);
-}
-.action-list {
-  display: flex;
-  flex-direction: column;
-}
-.action-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 54px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--nt-text);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-.action-item:active {
-  background: var(--nt-press);
-}
-.action-item:focus-visible {
-  outline: 2px solid var(--nt-primary);
-  outline-offset: -2px;
-}
-.action-ico {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: color-mix(in oklab, var(--nt-primary) 10%, transparent);
-  color: var(--nt-primary);
-}
-.action-ico svg,
-.action-ico nt-icon {
-  display: block;
-  color: inherit;
-}
-.action-item.danger {
-  color: color-mix(in oklab, var(--nt-error) 86%, var(--nt-text));
-}
-.action-item.danger .action-ico {
-  background: color-mix(in oklab, var(--nt-error) 12%, transparent);
-  color: var(--nt-error);
-}
-.action-cancel {
-  margin-top: 6px;
-  padding-top: 0;
-  border-top: 0.5px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
-  border-radius: 0 0 14px 14px;
-  color: var(--nt-text-variant);
-}
-.action-cancel .action-ico {
-  background: color-mix(in oklab, var(--nt-outline-variant) 32%, transparent);
-  color: var(--nt-text-variant);
-}
-@keyframes action-pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes action-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (max-width: 560px) {
-  .action-scrim {
-    align-items: flex-end;
-    padding: 0;
-  }
-  .action-panel {
-    width: 100%;
-    max-height: 82dvh;
-    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-    border-radius: 24px 24px 0 0;
-    animation: action-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-}
-html.narrow .action-scrim {
-  align-items: flex-end;
-  padding: 0;
-}
-html.narrow .action-panel {
-  width: 100%;
-  max-height: 82dvh;
-  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-radius: 24px 24px 0 0;
-  animation: action-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 .folder-name {
   flex: 1;
   min-width: 0;
@@ -1739,14 +1591,14 @@ nt-row.folder-dragging {
   font-variant-numeric: tabular-nums;
 }
 
-/* 计划：有内容且未编辑时显示「添加事项」行，编辑时换成编辑区 */
+/* 计划：有内容且未编辑时显示一个空心圈（点它进入编辑），编辑时换成编辑区 */
 .add-row {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
   min-height: 46px;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border: 0;
   border-radius: 0 0 var(--nt-radius) var(--nt-radius);
   background: none;
@@ -1757,10 +1609,11 @@ nt-row.folder-dragging {
   text-align: left;
   cursor: pointer;
 }
+/* 空心圈：与事项行的实心圈同尺寸、同左边距，虚实对齐 */
 .add-row .add-circle {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: 1.5px dashed color-mix(in oklab, var(--nt-outline) 62%, transparent);
   border-radius: 50%;
   opacity: 0.7;
@@ -1787,6 +1640,13 @@ nt-row.folder-dragging {
 .plan-body > .composer-wrap {
   border-top: 0.5px solid var(--nt-outline-variant);
   padding-top: 6px;
+  /* 虚圈与上面事项行的实心圈对齐：同样的左边距（事项行：行左内边距 6 + 勾选按钮 40 里圈居中的 9） */
+  padding-left: 15px;
+}
+/* 输入的文字与事项标题同一列 */
+.acc-body > .composer-wrap .composer-row,
+.plan-body > .composer-wrap .composer-row {
+  gap: 17px;
 }
 .composer {
   display: flex;

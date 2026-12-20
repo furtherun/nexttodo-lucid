@@ -1,0 +1,160 @@
+/* ============================================================
+ * 快捷修改芯片：详情面板（at: detail）与事项菜单项的对话框共用。
+ * 只画内容，四周留白与高度由宿主管；样式全用宿主主题变量。
+ * ========================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  font-family: var(--nt-font);
+  color: var(--nt-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.pq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+/* 菜单项对话框里由宿主给标题栏，这里只补内容左右留白 */
+html[data-dialog] .pq {
+  padding: 4px 16px 10px;
+}
+
+.pq-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--nt-text-variant);
+}
+.pq-head nt-icon {
+  color: var(--nt-primary);
+}
+
+.pq-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.pq-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.pq-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.12s ease, background 0.16s ease;
+}
+.pq-chip:active {
+  filter: brightness(0.94);
+}
+.pq-chip:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.pq-chip.unset {
+  background: color-mix(in oklab, var(--nt-outline-variant) 30%, var(--nt-surface));
+  color: var(--nt-text-variant);
+}
+.pq-chip.unset:active {
+  background: color-mix(in oklab, var(--nt-outline-variant) 44%, var(--nt-surface));
+}
+.pq-chip nt-icon {
+  flex: none;
+  opacity: 0.9;
+}
+.pq-chip > span {
+  min-width: 0;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pq-tool {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--nt-surface-container) 80%, transparent);
+  color: var(--nt-text-variant);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.pq-tool:active {
+  transform: scale(0.94);
+}
+.pq-tool:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.pq-tool.on {
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+}
+.pq-tool.done {
+  background: color-mix(in oklab, var(--nt-primary) 16%, transparent);
+  color: var(--nt-primary);
+}
+
+.pq-empty {
+  font-size: 13px;
+  color: var(--nt-text-variant);
+  padding: 6px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

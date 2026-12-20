@@ -32,3 +32,4 @@ emitFrame("settings.html", "frame-settings.html");
 const manifest = JSON.parse(readFileSync(join(root, "plugin.json"), "utf8"));
 if (manifest.background) emitFrame(manifest.background, "frame-background.html");
 for (const d of manifest.dialogs ?? []) emitFrame(d.file, `frame-dialog-${d.id}.html`);
+for (const p of manifest.panels ?? []) emitFrame(p.file, `frame-panel-${p.id}.html`);

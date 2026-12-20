@@ -1,13 +1,13 @@
 {
   "name": { "zh": "尽览", "en": "Lucid" },
   "description": {
-    "zh": "一屏看清今天、计划、全部、旗标、紧急、完成与我的列表，支持搜索。",
-    "en": "An at-a-glance board: today, planned, all, flagged, urgent, done and your lists, with search."
+    "zh": "NextTodo 的新主页：今天、计划、全部、旗标、紧急、完成与我的列表。",
+    "en": "A new home page for NextTodo: today, planned, all, flagged, urgent, done and your lists — all on one screen."
   },
   "author": { "name": "furtherun", "url": "https://github.com/furtherun" },
-  "version": "2.13.1",
+  "version": "2.16.3",
   "api": "1.3",
-  "categories": ["view", "reminder", "theme"],
+  "categories": ["view", "reminder"],
   "icon": "icon.svg",
   "screenshots": [
     "screenshots/01-home.jpg"
@@ -18,41 +18,17 @@
   "pages": [
     { "id": "overview", "title": { "zh": "尽览", "en": "Lucid" }, "icon": "icon.svg", "file": "index.html" }
   ],
+  "panels": [
+    { "id": "task-quick", "at": "detail", "file": "panels/task-quick.html" }
+  ],
   "dialogs": [
+    { "id": "action-menu", "file": "dialogs/action-menu.html" },
     { "id": "quick-add", "file": "dialogs/quick-add.html" },
     { "id": "plan-today", "file": "dialogs/plan-today.html" },
+    { "id": "repeat", "file": "dialogs/repeat.html" },
     { "id": "tags", "file": "dialogs/tags.html" },
     { "id": "pick-folder", "file": "dialogs/pick-folder.html" },
     { "id": "folder-info", "file": "dialogs/folder-info.html" }
   ],
-  "settings": "settings.html",
-  "themes": [
-    {
-      "id": "reminders",
-      "name": { "zh": "提醒风格", "en": "Reminders style" },
-      "base": "default",
-      "light": { "accent": "#0B62D9" },
-      "dark": { "accent": "#4DA3FF" },
-      "style": {
-        "radius": { "card": 18, "control": 12, "dialog": 24 },
-        "cards": "inset",
-        "edge": "line",
-        "separators": "inset",
-        "controls": "default",
-        "title": { "weight": 700, "tracking": -1 },
-        "icons": "regular",
-        "rows": { "look": "cards", "density": "relaxed", "done": "strike" },
-        "checkbox": { "shape": "circle", "stroke": 2, "mark": "check" },
-        "badges": "tonal",
-        "text": { "weight": 400, "leading": "relaxed" },
-        "bar": { "look": "floating", "marker": "pill" },
-        "panels": "floating",
-        "buttons": "filled",
-        "inputs": "filled",
-        "today": "circle",
-        "motion": { "look": "default", "speed": 100 },
-        "done": "pop"
-      }
-    }
-  ]
+  "settings": "settings.html"
 }
