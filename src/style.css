@@ -69,7 +69,7 @@ button {
 }
 
 /* 今天页顶部：标题 + 右侧小字「规划今天」与「多选」 */
-.today-top {
+.today-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -82,7 +82,7 @@ button {
   gap: 2px;
   margin: 0 -6px 2px 0;
 }
-.today-top .plan-today-link {
+.today-head .plan-today-link {
   margin: 0;
 }
 .plan-today-link {
@@ -147,15 +147,15 @@ button {
 
 /* ===== 首页顶部：搜索 + 三点按钮 ===== */
 
-.home-top {
+.home-head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.home-top[hidden] {
+.home-head[hidden] {
   display: none;
 }
-.home-top .search {
+.home-head .search {
   flex: 1;
   min-width: 0;
 }
