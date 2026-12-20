@@ -1,4 +1,5 @@
-import { zh, iconEl, createTask, shortDate, todayStr, dateStr, addDays, FLAG_TAG, ROOT_FOLDER_LABEL } from "./core";
+import { zh, iconEl, createTask, shortDate, todayStr, dateStr, addDays, nextHourTime, FLAG_TAG, ROOT_FOLDER_LABEL } from "./core";
+import { pickRepeat, repeatLabel, type RepeatRule } from "./repeat";
 import { pickTags } from "./tag-picker";
 import { pickFolder } from "./folder-picker";
 
@@ -79,16 +80,6 @@ function quickDate(value: string, now: Date): string {
   return map[value] ?? "";
 }
 
-/** 下一个整点（HH:MM + 对应日期）：现在 14:27 → 15:00 今天；23 点后 → 明天 00:00。 */
-function nextHour(): { date: string; time: string } {
-  const now = new Date();
-  const h = now.getHours();
-  if (h < 23) {
-    return { date: todayStr(), time: `${String(h + 1).padStart(2, "0")}:00` };
-  }
-  return { date: dateStr(addDays(now, 1)), time: "00:00" };
-}
-
 export type ComposerOpts = {
   /** 本次渲染里唯一，用来恢复焦点、跨重绘保留草稿。 */
   key: string;
@@ -104,6 +95,8 @@ export type ComposerOpts = {
   /** 快捷添加预设：到期提醒（进紧急板块）。 */
   reminder?: boolean;
   editing?: boolean;
+  /** 输入框里的提示文字；传空字符串则不显示（今天 / 计划页的虚圈后面留白）。 */
+  placeholder?: string;
   /** 始终展开日期/时间/工具行（底部快捷添加面板用：不会因为失焦而收起）。 */
   alwaysOpen?: boolean;
   onAdded: () => void | Promise<void>;
@@ -174,7 +167,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
   input.wrap = "soft";
   input.autocomplete = "off";
   input.enterKeyHint = "done";
-  input.placeholder = zh ? "添加事项" : "Add a task";
+  input.placeholder = opts.placeholder ?? (zh ? "添加事项" : "Add a task");
   input.setAttribute("aria-label", zh ? "添加事项" : "Add a task");
   input.value = drafts.get(key) ?? "";
 
@@ -206,8 +199,11 @@ export function makeComposer(opts: ComposerOpts): Composer {
   /** 日期是不是因为选了提醒 / 重复 / 时间才自动补的“今天”：关掉这些选项时跟着收回。 */
   let dateAuto = false;
   let time = opts.time ?? "";
+  /** 时间是不是因为开了提醒才自动补的「下一个整点」：关掉提醒时跟着收回。 */
+  let timeAuto = false;
   let reminder = Boolean(opts.reminder);
-  let repeat = false;
+  /** 重复规则（官方 Repeat 结构）；null 是不重复。 */
+  let repeat: RepeatRule | null = null;
   let folderId = opts.folderId ?? "";
   /** 没指定列表时实际落到的默认列表：应用“快速添加”固定到的文件夹，否则根目录（空串）。 */
   let defaultFolderId = folderId;
@@ -215,6 +211,20 @@ export function makeComposer(opts: ComposerOpts): Composer {
   let tags: string[] = [...(opts.tags ?? [])];
   if (opts.flag && !tags.includes(FLAG_TAG)) tags.push(FLAG_TAG);
   const initialTags = [...tags];
+
+  // 开着提醒进来的（像「紧急」板块的添加）：没设时间时也补「下一个整点」，提醒才有具体时刻
+  if (reminder && !time) {
+    const nh = nextHourTime(date || undefined);
+    time = nh.time;
+    timeAuto = true;
+    if (!date) {
+      date = nh.date;
+      dateAuto = true;
+    } else if (nh.date !== date) {
+      date = nh.date;
+      dateAuto = true;
+    }
+  }
 
   const tools = new Map<ToolKey, HTMLButtonElement>();
   let dateLabel: HTMLElement | null = null;
@@ -289,7 +299,20 @@ export function makeComposer(opts: ComposerOpts): Composer {
     };
     set("reminder", reminder);
     set("flag", tags.includes(FLAG_TAG));
-    set("repeat", repeat);
+    set("repeat", Boolean(repeat));
+    // 重复按钮的提示写当前规则（每天 / 每周一、三 / 每月 15 号 …）
+    const repBtn = tools.get("repeat");
+    if (repBtn) {
+      const title = repeat
+        ? zh
+          ? `重复任务：${repeatLabel(repeat)}`
+          : `Repeat: ${repeatLabel(repeat)}`
+        : zh
+          ? "重复任务"
+          : "Repeat";
+      repBtn.title = title;
+      repBtn.setAttribute("aria-label", title);
+    }
     if (dateLabel) {
       // 未设日期只显示两个字「日期」，设了显示具体日期
       dateLabel.textContent = date ? shortDate(date) : zh ? "日期" : "Date";
@@ -375,6 +398,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
       const picked = await nt.ui.pickTime({ at: timeChip, value: time, optional: true });
       if (picked === null) return; // 取消（值没变）
       time = picked; // 选了返回 HH:MM，选「不设时间」返回空串
+      timeAuto = false; // 手动选的时间不再算「提醒自动补的」
       if (time && !date) {
         // 只选了时间、日期还是「日期」时，默认落到今天
         date = todayStr();
@@ -442,7 +466,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
   const defs: { key: ToolKey; icon: string; title: string }[] = [
     { key: "reminder", icon: "timer", title: zh ? "到期提醒（进入紧急）" : "Remind at due time (goes to Urgent)" },
     { key: "flag", icon: "flag", title: zh ? "加旗标标签（进入旗标）" : "Add flag tag (goes to Flagged)" },
-    { key: "repeat", icon: "refresh-cw", title: zh ? "每天重复" : "Repeat daily" },
+    { key: "repeat", icon: "refresh-cw", title: zh ? "重复任务" : "Repeat" },
   ];
   for (const d of defs) {
     const b = document.createElement("button");
@@ -452,26 +476,12 @@ export function makeComposer(opts: ComposerOpts): Composer {
     b.setAttribute("aria-label", d.title);
     b.setAttribute("aria-pressed", "false");
     b.append(iconEl(d.icon, 19));
-    b.addEventListener("click", () => {
-      if (d.key === "reminder") reminder = !reminder;
-      else if (d.key === "flag") {
-        if (tags.includes(FLAG_TAG)) tags = tags.filter((t) => t !== FLAG_TAG);
-        else tags = [...tags, FLAG_TAG];
-      } else repeat = !repeat;
-
-      if (d.key === "reminder") {
-        // 提醒：没设日期时间时，打开就自动填「下一个整点」的日期时间；关掉时把自动补的日期时间一并收回
-        if (reminder && !date && !time) {
-          const nh = nextHour();
-          date = nh.date;
-          time = nh.time;
-          dateAuto = true;
-        } else if (!reminder && dateAuto && !repeat) {
-          date = "";
-          time = "";
-          dateAuto = false;
-        }
-      } else if (d.key === "repeat") {
+    if (d.key === "repeat") {
+      // 重复：点开宿主原生菜单选规则（每天/每周/每个工作日/每月/自定义），与详情快捷修改同一套
+      b.addEventListener("click", async () => {
+        const picked = await pickRepeat(b, repeat);
+        if (picked === undefined) return; // 用户取消
+        repeat = picked;
         // 重复需要有日期：没设日期时自动落到今天；关掉后把自动补的日期一并收回
         if (repeat && !date) {
           date = todayStr();
@@ -479,6 +489,42 @@ export function makeComposer(opts: ComposerOpts): Composer {
         } else if (!repeat && !reminder && !time && dateAuto) {
           date = "";
           dateAuto = false;
+        }
+        syncTools();
+        if (box.isConnected) focus(true);
+      });
+      tools.set(d.key, b);
+      toolsRow.append(b);
+      continue;
+    }
+    b.addEventListener("click", () => {
+      if (d.key === "reminder") reminder = !reminder;
+      else if (d.key === "flag") {
+        if (tags.includes(FLAG_TAG)) tags = tags.filter((t) => t !== FLAG_TAG);
+        else tags = [...tags, FLAG_TAG];
+      }
+
+      if (d.key === "reminder") {
+        // 提醒：没设时间时自动补「下一个整点」（日期没有也一起补）；关掉时把自动补的日期时间一并收回
+        if (reminder && !time) {
+          const nh = nextHourTime(date || undefined);
+          time = nh.time;
+          timeAuto = true;
+          if (!date) {
+            date = nh.date;
+            dateAuto = true;
+          } else if (nh.date !== date) {
+            // 跨过午夜：整点落在明天，日期跟着挪一天，免得时间落在过去
+            date = nh.date;
+            dateAuto = true;
+          }
+        } else if (!reminder && timeAuto) {
+          time = "";
+          timeAuto = false;
+          if (dateAuto && !repeat) {
+            date = "";
+            dateAuto = false;
+          }
         }
       }
       syncTools();
@@ -683,7 +729,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
         changed = true;
       }
       if (parsed.repeat === true) {
-        repeat = true;
+        repeat = { every: 1, unit: "day", from: "due" };
         if (!date) {
           date = todayStr();
           dateAuto = true;
@@ -758,7 +804,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
         folderId: folderId || undefined,
         reminder: reminder && Boolean(date),
         tags: tags.length ? [...tags] : undefined,
-        repeat: repeat && Boolean(date),
+        repeat: repeat && Boolean(date) ? repeat : null,
         description,
       });
     } catch {
@@ -772,7 +818,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
     date = opts.date ?? "";
     dateAuto = false;
     reminder = Boolean(opts.reminder);
-    repeat = false;
+    repeat = null;
     time = opts.time ?? "";
     tags = [...initialTags];
     folderId = defaultFolderId;

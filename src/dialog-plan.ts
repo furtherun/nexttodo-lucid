@@ -1,23 +1,39 @@
 import "./dialog-base.css";
 import "./dialog-plan.css";
 import type { Task } from "@nexttodo/plugin";
-import { zh, iconEl, isOpen, emptyEl, todayStr, shortDate, tagsOf } from "./core";
+import { zh, iconEl, isOpen, emptyEl, todayStr, shortDate, tagsOf, dateStr, addDays } from "./core";
 
 /* ============================================================
- * 「规划今天」对话框（plugin.json dialogs: plan-today）
+ * 「规划今天 / 规划」对话框（plugin.json dialogs: plan-today）
  *  - 由宿主 nt.ui.dialog 盖在整个窗口上（手机上是底部面板，可下滑收起），标题栏与遮罩都是宿主的
- *  - 列出还没设日期的未完成事项，按添加时间从新到旧
- *  - 每行三个快捷键：放到今天 / 选个日期 / 直接标记完成
+ *  - scope=today：列出还没设日期的未完成事项，按添加时间从新到旧；快捷键是「放到今天」
+ *  - scope=plan ：同一批待规划事项，但快捷键是「放到明天」，用在计划页往前排
+ *  - 每行三个快捷键：排到某天 / 选个日期 / 直接标记完成
  * ========================================================== */
 
 document.documentElement.classList.add("dlg-page");
+
+function readScope(): "today" | "plan" {
+  const raw = nt.context?.args;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "today";
+  return (raw as Record<string, unknown>).scope === "plan" ? "plan" : "today";
+}
+
+const scope = readScope();
 
 const app = document.querySelector<HTMLElement>("#app")!;
 app.className = "dlg dlg-dayplan";
 
 const noteEl = document.createElement("p");
 noteEl.className = "dayplan-note";
-noteEl.textContent = zh ? "还没设日期的事项，按添加时间从新到旧排列" : "Tasks without a date, newest first";
+noteEl.textContent =
+  scope === "today"
+    ? zh
+      ? "还没设日期的事项，按添加时间从新到旧排列"
+      : "Tasks without a date, newest first"
+    : zh
+      ? "还没设日期的事项，往后排进计划里"
+      : "Tasks without a date — give them a place in the plan";
 
 const bodyEl = document.createElement("div");
 bodyEl.className = "dayplan-body";
@@ -126,10 +142,12 @@ function planRow(t: Task, folderName: string): HTMLElement {
 
   const acts = document.createElement("div");
   acts.className = "dayplan-acts";
+  // 第一个快捷键随场景变：今天页是「放到今天」，计划页是「放到明天」（往前排进计划）
+  const firstLabel = scope === "today" ? zh ? "放到今天" : "Move to Today" : zh ? "放到明天" : "Move to Tomorrow";
+  const firstShort = scope === "today" ? zh ? "今天" : "Today" : zh ? "明天" : "Tomorrow";
+  const firstDate = scope === "today" ? todayStr() : dateStr(addDays(new Date(), 1));
   acts.append(
-    quickBtn("sun", zh ? "放到今天" : "Move to Today", zh ? "今天" : "Today", "act-today", () =>
-      schedule(t, todayStr()),
-    ),
+    quickBtn("sun", firstLabel, firstShort, "act-today", () => schedule(t, firstDate)),
     quickBtn("calendar", zh ? "选个日期" : "Pick a date", zh ? "选日期" : "Date", "act-date", async () => {
       let picked: string | null = null;
       try {

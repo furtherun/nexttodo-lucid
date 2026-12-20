@@ -76,6 +76,28 @@ export function addDays(base: Date, n: number): Date {
   return d;
 }
 
+/** 下一个整点（HH:MM + 对应日期）：现在 14:27 → 15:00 今天；23 点后 → 00:00 明天。 */
+export function nextHour(): { date: string; time: string } {
+  const now = new Date();
+  const h = now.getHours();
+  if (h < 23) {
+    return { date: todayStr(), time: `${String(h + 1).padStart(2, "0")}:00` };
+  }
+  return { date: dateStr(addDays(now, 1)), time: "00:00" };
+}
+
+/**
+ * 给「还没设时间」的事项补一个下一个整点。
+ * 已有日期就沿用它；事项是今天、而下一个整点已跨到明天时，日期跟着挪一天（免得时间落在过去）。
+ */
+export function nextHourTime(dueDate?: string): { date: string; time: string } {
+  const nh = nextHour();
+  const today = todayStr();
+  if (!dueDate) return nh;
+  if (dueDate === today && nh.date !== today) return nh;
+  return { date: dueDate, time: nh.time };
+}
+
 /** 短日期文案：今天/明天/后天 -> 否则 M月D日。 */
 export function shortDate(date: string): string {
   const d = parseDate(date);
@@ -389,8 +411,8 @@ export type NewTaskOpts = {
   flag?: boolean;
   /** 直接指定事项的标签（可新建标签名）。 */
   tags?: string[];
-  /** 每天重复。 */
-  repeat?: boolean;
+  /** 重复规则（官方 Repeat 结构）；不传就是不重复。 */
+  repeat?: { every: number; unit: "day" | "week" | "month"; from: "due" | "done"; days?: number[]; until?: string } | null;
   /** 新建时排在列表的位置（不传则按应用里的“新事项位置”设置）。 */
   sortKey?: string;
   /** 标题超过应用上限时，全文放这里（题干被截短后不丢内容）。 */
@@ -408,7 +430,7 @@ export async function createTask(title: string, opts: NewTaskOpts = {}): Promise
     const due: Record<string, unknown> = { date: opts.date };
     if (opts.time) due.time = opts.time;
     if (opts.reminder) due.reminders = [{ before: 0 }];
-    if (opts.repeat) due.repeat = { every: 1, unit: "day", from: "due" };
+    if (opts.repeat) due.repeat = { ...opts.repeat };
     op.due = due;
   }
   const tags: string[] = [];

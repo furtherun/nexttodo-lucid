@@ -10,7 +10,7 @@ import { drawTrash, initTrash } from "./trash";
 import { batchClearPage, initBatch } from "./batch";
 import { initSearch, searchEnter } from "./search";
 import { initQuickAdd, setFab } from "./quick-add";
-import { initPlanToday } from "./day-plan";
+import { initPlanToday, initPlanPlan } from "./plan-entry";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string): T => document.querySelector<T>(sel)!;
 
@@ -53,9 +53,17 @@ function show(name: View): void {
   trashEl.hidden = name !== "trash";
 }
 
+/* ---------- 宿主层级（返回栈） ---------- */
+
+/** 去掉当前层级（宿主少一层返回）。 */
 function leaveSub(): void {
   unregisterBack?.();
   unregisterBack = null;
+}
+
+/** 子页：挂一层返回首页（标题留空，标题由页面自绘）。 */
+function registerSubLevel(): void {
+  unregisterBack = nt.ui.onBack(() => goHome(), { title: "" });
 }
 
 function goHome(): void {
@@ -96,8 +104,7 @@ async function openBoard(id: string): Promise<void> {
   window.scrollTo(0, 0);
   // 宿主（桌面 Page.main-title / 手机 .large-title）会显示 level 标题且颜色不可改；
   // 传空 title 把宿主大标题置空，由页面内自绘的彩色大标题独占。
-  leaveSub();
-  unregisterBack = nt.ui.onBack(() => goHome(), { title: "" });
+  registerSubLevel();
 }
 
 actions.open = (id) => void openBoard(id);
@@ -163,6 +170,7 @@ window.addEventListener("focus", refreshIfTimeChanged);
 initSearch();
 initQuickAdd();
 initPlanToday(() => redraw());
+initPlanPlan(() => redraw());
 initHome();
 initTrash();
 initBatch();

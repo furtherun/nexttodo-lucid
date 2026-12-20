@@ -1,0 +1,57 @@
+/* 动作菜单对话框：由宿主盖住整个窗口，这里只画菜单项列表。 */
+
+.dlg-action {
+  padding: 6px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.am-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.am-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.am-item:active {
+  background: var(--nt-press);
+}
+.am-item:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+.am-ico {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--nt-primary) 10%, transparent);
+  color: var(--nt-primary);
+}
+.am-ico svg,
+.am-ico nt-icon {
+  display: block;
+  color: inherit;
+}
+.am-item.danger {
+  color: color-mix(in oklab, var(--nt-error) 86%, var(--nt-text));
+}
+.am-item.danger .am-ico {
+  background: color-mix(in oklab, var(--nt-error) 12%, transparent);
+  color: var(--nt-error);
+}

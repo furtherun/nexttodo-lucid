@@ -1,8 +1,16 @@
 # Lucid
 
-[中文](README.md) · [Changelog](CHANGELOG.md)
+[中文](README.md) · [Changelog](CHANGELOG.md) · [GitHub repository](https://github.com/furtherun/nexttodo-lucid)
 
-A **Lucid** overview page plugin for NextTodo: today's three stages, planned dates, all open tasks, flagged, urgent, done and your folders at a glance — with search on every page, batch actions across lists and Recently Deleted. It ships a "Reminders-style" theme and adapts to narrow Android phones (safe areas, comfortable touch targets) and wide desktop windows, in light and dark.
+**A new home page for NextTodo.** Today's three stages, planned dates, all open tasks, flagged, urgent, done and your lists — all on one screen, instead of hopping between Next, Done and Calendar.
+
+<img src="screenshots/01-home.jpg" width="880" alt="Lucid home: six numbered tiles and My Lists" />
+
+- **Today without opening it**: overdue on top, then morning, afternoon and evening; times that have passed turn red.
+- **Plans without guessing**: every date from today to the next 12 months laid out as a card, so empty days and crowded days are obvious.
+- **Lists without hunting**: six numbered tiles take you anywhere, and the lists you use most can be pinned to the home screen and reordered with a long press.
+
+**Install and go**: Settings → Plugins → Add plugin. A "Lucid" page joins the app's More menu; NextTodo's own pages stay exactly as they are — this is one more home page, not a replacement. It works offline and uploads nothing; the only exception is "AI parse", where the app forwards the sentence to your own model.
 
 > Design references: the layout and interaction take cues from Apple Reminders (its grouping and "Today" three-stage breakdown) and the Jotsy todo app (jotsy.app) for the card and visual style.
 >
@@ -10,19 +18,27 @@ A **Lucid** overview page plugin for NextTodo: today's three stages, planned dat
 
 ## Preview
 
-<img src="screenshots/01-home.jpg" width="620" alt="Lucid on the web: search and More menu, six tiles and My Lists" />
+| Phone | Today |
+| --- | --- |
+| <img src="screenshots/06-phone-home.jpg" width="230" alt="Lucid home on a phone" /> | <img src="screenshots/02-today.jpg" width="460" alt="Today page: overdue, morning, afternoon, evening" /> |
+
+| Planned | Quick add |
+| --- | --- |
+| <img src="screenshots/03-plan.jpg" width="460" alt="Planned page: dates from today to the next 12 months" /> | <img src="screenshots/04-quick-add.jpg" width="460" alt="Quick add dialog: date, time, list, tags, reminder, flag, repeat" /> |
+
+Dark mode follows the app's theme: <img src="screenshots/05-dark.jpg" width="680" alt="Lucid home in dark mode" />
 
 More screenshots and notes live in the [GitHub repository](https://github.com/furtherun/nexttodo-lucid).
 
-## Features
+## Features in detail
 
 - **Six tiles**: Today, Planned, All, Flagged, Urgent, Done — glass cards with tinted icon badges, counts and labels. "Today" is a small calendar plate whose day number updates daily; "Planned" uses a calendar icon. Long-press a preset tile to hide it, or long-press a pinned list tile for its details or to unpin it; hidden tiles and tile order are managed in **Edit lists**.
 - **Top-right three-dot menu**: the "…" button beside the search box opens an icon menu with **Edit lists** and **Add list**.
 - **Edit lists mode**: after "…" → "Edit lists" the Home page becomes a list layout with an "Edit lists / Done" header. The **Home grid** section lists every preset tile (shown and hidden) plus pinned lists in their grid order: the circle tick in front marks whether it shows on Home, and dragging the handle on the right reorders the grid. **My lists** below lists the remaining folders and has an **Add list** button in its header. Each list row has a **List details** shortcut (ⓘ) on the right that opens the details dialog to rename it, write notes and change its icon and colour without leaving Edit mode. Dragging a list by its handle up into the grid pins it, and dragging it back down unpins it; the red minus button on the left, aligned with the grid ticks above, deletes that folder after confirmation (noting how many tasks go with it).
 - **Today**: an "Overdue" block (red) appears first when there are overdue tasks, with a one-tap **Move all to today** button on its right (keeping each task's time). Below it are Morning (before 12:00), Afternoon (before 18:00) and Evening. Stages with tasks are full cards listing them; tasks without a time sit in their own untitled card above Morning; empty stages show only a muted title that opens the editor on tap. A task set for today at a specific time that has already passed is also flagged red as overdue.
   - The "Plan today" link beside the title opens a host-native dialog (`nt.ui.dialog`): open tasks without a date, newest first, each with quick actions to move to Today, pick a date (via the app's date picker), or mark done.
-  - Tap any stage title to open its editor: a dashed circle + input (date and time default to that stage), with the AI and Add-to-list buttons appearing on focus; press Enter to add.
-- **Planned**: starts with the same "Overdue" block and **Move all to today** button, then Today, Tomorrow, the day after, the next few days, the rest of this month and the next 12 months. Dates with tasks are cards with a count and "Add a task"; empty dates show only a muted title that opens the editor.
+  - Tap any stage title to open its editor: a dashed circle + input (date and time default to that stage), with the AI and Add-to-list buttons appearing on focus; press Enter to add. The dashed circle lines up with the solid circles of the tasks above and leaves the space after it blank.
+- **Planned**: starts with the same "Overdue" block and **Move all to today** button, then Today, Tomorrow, the day after, the next few days, the rest of this month and the next 12 months. Dates with tasks are cards with a count and end with an open circle aligned with the task circles (tap it to start editing); empty dates show only a muted title that opens the editor.
   - "Rest of this month" follows "the next few days" with a default date of today + 7 days (hidden when that crosses into next month), collecting this month's tasks not already shown under the nearer groups.
   - Tasks added here default to no time; future month groups use the default day chosen in Settings (first / last / a fixed day).
 - **Task rows** (shared by all lists): the circle on the left completes / restores; tapping the title opens the app's native task details (title, notes, date, repeat, tags, delete…); sortable lists support long-press (or mouse hold) and drag to reorder.

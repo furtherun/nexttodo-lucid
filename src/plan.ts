@@ -184,9 +184,7 @@ export function renderPlan(cfg: MonthDay, tasks: Task[], showExisting: boolean):
     const addCircle = document.createElement("span");
     addCircle.className = "add-circle";
     addRow.append(addCircle);
-    const addText = document.createElement("span");
-    addText.textContent = zh ? "添加事项" : "Add a task";
-    addRow.append(addText);
+    // 虚圈后面留白：不写「添加事项」，和上面已有事项的实圈对齐
     if (hasContent) body.append(addRow);
 
     const comp = makeComposer({
@@ -195,6 +193,7 @@ export function renderPlan(cfg: MonthDay, tasks: Task[], showExisting: boolean):
       // 计划按日期规划：默认不带时间，保留时钟芯片，可按需设置
       time: undefined,
       editing,
+      placeholder: "",
       onAdded: () => drawPlan(),
     });
     const wrap = document.createElement("div");

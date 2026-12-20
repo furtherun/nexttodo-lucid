@@ -62,10 +62,13 @@
     <main id="plan" class="view" hidden>
       <div class="page-head">
         <h1 class="page-title" id="plan-title">计划</h1>
-        <button id="plan-select" class="trash-head-btn select-toggle" type="button" data-batch-toggle="plan" aria-label="多选" hidden>
-          <nt-icon name="circle-check" size="18"></nt-icon>
-          <span class="select-toggle-label">多选</span>
-        </button>
+        <div class="page-actions">
+          <button id="plan-plan" class="plan-today-link" type="button">规划</button>
+          <button id="plan-select" class="trash-head-btn select-toggle" type="button" data-batch-toggle="plan" aria-label="多选" hidden>
+            <nt-icon name="circle-check" size="18"></nt-icon>
+            <span class="select-toggle-label">多选</span>
+          </button>
+        </div>
       </div>
       <input class="search" type="search" autocomplete="off" data-search="plan" placeholder="搜索" aria-label="搜索" />
       <div id="plan-results" class="search-results" data-results="plan" hidden></div>
