@@ -23,6 +23,10 @@ export type DragSort = {
   apply: (changes: { id: string; sortKey: string }[]) => Promise<void>;
   /** 拖完（或整组重排）后重绘页面。 */
   onChanged: () => void | Promise<void>;
+  /** 长按不移动时改为触发它（如首页列表长按置顶）；鼠标移过阈值仍可拖动，触屏拖动只在没设它时可用。 */
+  holdAction?: () => void;
+  /** 长按触发时间，默认 420ms。 */
+  holdDelay?: number;
 };
 
 export function makeDragSort(cfg: DragSort): void {
@@ -30,6 +34,8 @@ export function makeDragSort(cfg: DragSort): void {
   const handle = cfg.handle ?? row;
   const sortable = cfg.sortable ?? (() => true);
   const ignoreSel = cfg.ignoreSel;
+  const holdAction = cfg.holdAction;
+  const holdDelay = cfg.holdDelay ?? 420;
 
   let suppressUntil = 0;
   const suppressClick = () => {
@@ -46,6 +52,7 @@ export function makeDragSort(cfg: DragSort): void {
     grabOffset: number;
     initialOrder: string[];
     moved: boolean;
+    holdFired: boolean;
   };
   let g: Gesture | null = null;
   let touchBlocker: ((e: TouchEvent) => void) | null = null;
@@ -93,7 +100,18 @@ export function makeDragSort(cfg: DragSort): void {
       }
     }
     if (before === null) {
-      if (list.lastElementChild !== row) list.append(row);
+      if (list.lastElementChild !== row) {
+        // 保持列表末尾的非可拖行（如首页「最近删除」）仍在最后
+        let anchor: Element | null = null;
+        for (let i = list.children.length - 1; i >= 0; i--) {
+          const el = list.children[i]!;
+          if (el === row) continue;
+          if (el.matches(rowSel)) break;
+          anchor = el;
+        }
+        if (anchor) list.insertBefore(row, anchor);
+        else list.append(row);
+      }
     } else if (row.nextElementSibling !== before) {
       list.insertBefore(row, before);
     }
@@ -155,11 +173,27 @@ export function makeDragSort(cfg: DragSort): void {
       grabOffset: 0,
       initialOrder: [],
       moved: false,
+      holdFired: false,
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
-    if (e.pointerType !== "mouse" && sortable()) {
+    if (holdAction) {
+      // 长按不移动：交给 holdAction（如置顶到宫格），不再进入拖动
+      const cur = g;
+      g.timer = window.setTimeout(() => {
+        if (g !== cur || g.mode !== "pending" || g.moved) return;
+        cur.mode = "dead";
+        cur.holdFired = true;
+        suppressClick();
+        try {
+          void nt.device?.vibrate?.(8)?.catch?.(() => {});
+        } catch {
+          /* ignore */
+        }
+        holdAction();
+      }, holdDelay);
+    } else if (e.pointerType !== "mouse" && sortable()) {
       const cur = g;
       g.timer = window.setTimeout(() => {
         if (g === cur && g.mode === "pending" && !g.moved) begin(e);
@@ -199,6 +233,7 @@ export function makeDragSort(cfg: DragSort): void {
     detach();
     window.clearTimeout(cur.timer);
     if (cur.mode === "drag") void finish(cur);
+    else if (cur.holdFired) suppressClick();
   };
 
   const onCancel = (e: PointerEvent) => {

@@ -1,4 +1,5 @@
-import "./style.css";
+import "./dialog-base.css";
+import "./dialog-tags.css";
 import { zh, iconEl } from "./core";
 
 /* ============================================================

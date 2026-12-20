@@ -18,6 +18,7 @@ import {
   emptyEl,
 } from "./core";
 import { taskCard } from "./task-row";
+import { batchSetPage } from "./batch";
 import { setFab } from "./quick-add";
 import { refreshSearch } from "./search";
 
@@ -201,6 +202,7 @@ export async function drawBoard(boardId: string): Promise<void> {
 
   const onChange = () => drawBoard(boardId);
   const nodes: HTMLElement[] = [];
+  const listed = boardId === "done" ? doneList : sections.flatMap((s) => s.tasks);
 
   const total = boardId === "done" ? doneList.length : sections.reduce((n, s) => n + s.tasks.length, 0);
   if (boardId === "done" && showClear) {
@@ -268,5 +270,6 @@ export async function drawBoard(boardId: string): Promise<void> {
   }
 
   boardBodyEl.replaceChildren(...nodes);
+  batchSetPage({ key: `board:${boardId}`, tasks: listed, rerender: () => drawBoard(boardId) });
   refreshSearch("board");
 }

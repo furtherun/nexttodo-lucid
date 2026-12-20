@@ -1,6 +1,7 @@
 import type { Folder, Task } from "@nexttodo/plugin";
 import { zh, iconEl, isOpen, isDone, tagsOf, sortManual, emptyEl } from "./core";
 import { taskCard } from "./task-row";
+import { batchSuspend } from "./batch";
 
 /* ============================================================
  * 全页面搜索：每个页面标题下有搜索框
@@ -70,6 +71,8 @@ export function initSearch(): void {
 function applyVisibility(view: SearchView): void {
   const st = state[view];
   const searching = st.query.length > 0;
+  // 搜索结果盖住页面内容时暂停列表批量操作；清空搜索后恢复
+  batchSuspend(searching);
   st.content.hidden = searching;
   st.results.hidden = !searching;
   if (!searching) st.results.replaceChildren();

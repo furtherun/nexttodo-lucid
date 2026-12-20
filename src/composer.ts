@@ -1,9 +1,36 @@
 import { zh, iconEl, createTask, shortDate, todayStr, dateStr, addDays, FLAG_TAG, ROOT_FOLDER_LABEL } from "./core";
 import { pickTags } from "./tag-picker";
+import { pickFolder } from "./folder-picker";
 
 /* ============================================================
  * 行内编辑区：圆形勾选框 + 输入框 + 可点的日期/时间/列表/标签芯片 + 工具行 + AI 识别
  * ========================================================== */
+
+/** 标题字段的上限（与应用一致）：超出的字放进描述，不截断用户写的内容。 */
+const MAX_TITLE = 200;
+/** 换行并成空格（应用对标题的处理）：粘贴的多行文字仍保存为一行标题。 */
+const oneLine = (s: string): string => s.replace(/\s+/g, (blank) => (/\r|\n/.test(blank) ? " " : blank));
+
+/** 官方快速添加的「添加」是个纯上箭头（ArrowUp），插件 nt-icon 白名单里没有，自绘同款形状/线宽。 */
+function arrowUpIcon(): SVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of ["M12 19V5", "m5 12 7-7 7 7"]) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
 
 /** 星期几的短名（中文：周一…周日；英文：Mon…Sun）。 */
 function dowName(d: Date): string {
@@ -86,8 +113,8 @@ type ToolKey = "reminder" | "flag" | "repeat";
 
 export type Composer = {
   node: HTMLElement;
-  input: HTMLInputElement;
-  focus: (quiet?: boolean) => void;
+  input: HTMLTextAreaElement;
+  focus: (quiet?: boolean, keepSelection?: boolean) => void;
   blur: () => void;
   setEditing: (on: boolean) => void;
 };
@@ -98,6 +125,8 @@ const composers = new Map<string, Composer>();
 let activeKey: string | null = null;
 /** 未提交的草稿，重绘不丢字。 */
 const drafts = new Map<string, string>();
+/** 每个编辑区记住的光标位置：重绘后原位恢复，不把光标甩到开头/结尾。 */
+const selections = new Map<string, { start: number; end: number }>();
 
 export function isEditing(key: string): boolean {
   return activeKey === key || drafts.has(key);
@@ -105,14 +134,24 @@ export function isEditing(key: string): boolean {
 export function clearActiveComposer(): void {
   activeKey = null;
 }
-/** 开始画一个新视图前调用：旧节点作废。 */
+/** 开始画一个新视图前调用：旧节点作废，先把正在输入的光标位置记下来。 */
 export function beginRender(): void {
+  if (activeKey) {
+    const old = composers.get(activeKey);
+    if (old && document.activeElement === old.input) {
+      const len = old.input.value.length;
+      selections.set(activeKey, {
+        start: old.input.selectionStart ?? len,
+        end: old.input.selectionEnd ?? len,
+      });
+    }
+  }
   composers.clear();
 }
-/** 重绘后把焦点还给正在编辑的编辑区（不滚动页面）。 */
+/** 重绘后把焦点和光标位置还给正在编辑的编辑区（不滚动页面）。 */
 export function restoreComposerFocus(): void {
   if (!activeKey) return;
-  composers.get(activeKey)?.focus(true);
+  composers.get(activeKey)?.focus(true, true);
 }
 
 export function makeComposer(opts: ComposerOpts): Composer {
@@ -129,21 +168,28 @@ export function makeComposer(opts: ComposerOpts): Composer {
   const check = document.createElement("span");
   check.className = "composer-check";
 
-  const input = document.createElement("input");
+  const input = document.createElement("textarea");
   input.className = "composer-input";
-  input.type = "text";
+  input.rows = 1;
+  input.wrap = "soft";
   input.autocomplete = "off";
   input.enterKeyHint = "done";
   input.placeholder = zh ? "添加事项" : "Add a task";
   input.setAttribute("aria-label", zh ? "添加事项" : "Add a task");
   input.value = drafts.get(key) ?? "";
 
+  /** 内容变长时把输入框撑高，文字完整显示（对话框面板随内容高度自适应）。 */
+  const fitInput = () => {
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight}px`;
+  };
+
   const aiBtn = document.createElement("button");
   aiBtn.type = "button";
   aiBtn.className = "composer-ai";
   aiBtn.title = zh ? "AI 识别：自动填写日期、时间、列表和标签" : "Let AI fill in date, time, list and tags";
   aiBtn.setAttribute("aria-label", zh ? "AI 识别" : "Fill in with AI");
-  aiBtn.append(iconEl("sparkles", 19));
+  aiBtn.append(iconEl("sparkles", 16));
 
   // 「加入列表」提交按钮：和回车一样，点它直接把这一条加进去（不用再去找回车）
   const sendBtn = document.createElement("button");
@@ -151,7 +197,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
   sendBtn.className = "composer-send";
   sendBtn.title = zh ? "加入列表" : "Add to list";
   sendBtn.setAttribute("aria-label", zh ? "加入列表" : "Add to list");
-  sendBtn.append(iconEl("upload", 18));
+  sendBtn.append(arrowUpIcon());
 
   row.append(check, input, aiBtn, sendBtn);
   box.append(row);
@@ -280,13 +326,18 @@ export function makeComposer(opts: ComposerOpts): Composer {
     try {
       choice = await nt.ui.choose(quickDateOptions(base), { at: dateChip });
     } catch {
+      if (box.isConnected) focus(true);
       return;
     }
-    if (!choice) return;
+    if (!choice) {
+      if (box.isConnected) focus(true);
+      return;
+    }
     if (choice === "clear") {
       date = "";
       dateAuto = false;
       syncTools();
+      if (box.isConnected) focus(true);
       return;
     }
     if (choice === "pick") {
@@ -301,11 +352,13 @@ export function makeComposer(opts: ComposerOpts): Composer {
       } catch {
         /* 选择器没打开或取消：保持原日期 */
       }
+      if (box.isConnected) focus(true);
       return;
     }
     date = quickDate(choice, base);
     dateAuto = false;
     syncTools();
+    if (box.isConnected) focus(true);
   });
 
   // 时间芯片：自定义画（宿主 nt-time 未设时写死「不设时间」，这里要两个字「时间」+ 设了才高亮）
@@ -335,9 +388,10 @@ export function makeComposer(opts: ComposerOpts): Composer {
     } catch {
       /* 时间选择器没打开：保持不变 */
     }
+    if (box.isConnected) focus(true);
   });
 
-  // 列表芯片：复用应用原生的列表选择器（nt.ui.pickFolder）
+  // 列表芯片：自绘选择列表对话框（含根目录与底部的「添加清单」）
   folderChip = document.createElement("button");
   folderChip.type = "button";
   folderChip.className = "chip chip-folder";
@@ -348,17 +402,19 @@ export function makeComposer(opts: ComposerOpts): Composer {
   folderLabel = document.createElement("span");
   folderChip.append(folderLabel);
   folderChip.addEventListener("click", async () => {
-    let picked: string | null = null;
+    let picked: { folderId: string } | null = null;
     try {
-      picked = await nt.ui.pickFolder();
+      picked = await pickFolder(folderId || defaultFolderId);
     } catch {
-      return;
+      picked = null;
     }
-    if (!picked) return;
-    folderId = picked;
-    folderPicked = true;
-    syncTools();
-    await syncFolder();
+    if (picked) {
+      folderId = picked.folderId;
+      folderPicked = true;
+      syncTools();
+      await syncFolder();
+    }
+    if (box.isConnected) focus(true);
   });
 
   // 标签芯片：打开宿主原生选择标签对话框，选择已有标签或新建标签
@@ -426,6 +482,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
         }
       }
       syncTools();
+      if (box.isConnected) focus(true);
     });
     tools.set(d.key, b);
     toolsRow.append(b);
@@ -443,10 +500,38 @@ export function makeComposer(opts: ComposerOpts): Composer {
     if (section) section.classList.toggle("editing", shown);
   };
 
-  const focus = (quiet = false) => {
+  /** 记下当前光标/选区（重绘恢复焦点时原位还原）。 */
+  const saveSelection = () => {
+    if (document.activeElement !== input) return;
+    const len = input.value.length;
+    selections.set(key, {
+      start: input.selectionStart ?? len,
+      end: input.selectionEnd ?? len,
+    });
+  };
+  input.addEventListener("select", saveSelection);
+  input.addEventListener("keyup", saveSelection);
+  input.addEventListener("pointerup", saveSelection);
+  input.addEventListener("blur", saveSelection);
+
+  const focus = (quiet = false, keepSelection = false) => {
     activeKey = key;
     setEditing(true);
+    fitInput();
+    const wasFocused = document.activeElement === input;
     input.focus({ preventScroll: quiet });
+    if (!wasFocused) {
+      const len = input.value.length;
+      // 重绘恢复：回到原来的光标位置；主动点开添加：光标放到末尾
+      const saved = keepSelection ? selections.get(key) : undefined;
+      const start = saved ? Math.min(Math.max(0, saved.start), len) : len;
+      const end = saved ? Math.min(Math.max(0, saved.end), len) : len;
+      try {
+        input.setSelectionRange(start, end);
+      } catch {
+        /* ignore */
+      }
+    }
   };
   const blur = () => {
     if (activeKey === key) activeKey = null;
@@ -461,7 +546,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
     const raw = input.value.trim();
     if (!raw) {
       void nt.ui.toast(zh ? "先写下事项，AI 会帮你识别" : "Type a task first — AI will fill it in");
-      input.focus();
+      focus(true);
       return;
     }
     const aiApi = nt.ai;
@@ -550,6 +635,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
       if (nextTitle) {
         input.value = nextTitle;
         drafts.set(key, nextTitle);
+        fitInput();
         changed = true;
       }
       const nextDate = typeof parsed.date === "string" ? parsed.date.trim() : "";
@@ -633,6 +719,8 @@ export function makeComposer(opts: ComposerOpts): Composer {
     setEditing(true);
   });
   input.addEventListener("input", () => {
+    fitInput();
+    saveSelection();
     if (input.value) drafts.set(key, input.value);
     else drafts.delete(key);
   });
@@ -656,8 +744,11 @@ export function makeComposer(opts: ComposerOpts): Composer {
   });
 
   const submit = async () => {
-    const title = input.value;
-    if (!title.trim()) return;
+    const full = oneLine(input.value).trim();
+    if (!full) return;
+    const chars = [...full];
+    const title = chars.length > MAX_TITLE ? chars.slice(0, MAX_TITLE).join("").trimEnd() : full;
+    const description = chars.length > MAX_TITLE ? full : undefined;
     activeKey = key;
     setEditing(true);
     try {
@@ -668,13 +759,16 @@ export function makeComposer(opts: ComposerOpts): Composer {
         reminder: reminder && Boolean(date),
         tags: tags.length ? [...tags] : undefined,
         repeat: repeat && Boolean(date),
+        description,
       });
     } catch {
       void nt.ui.toast(zh ? "添加失败" : "Could not add");
       return;
     }
     input.value = "";
+    fitInput();
     drafts.delete(key);
+    selections.delete(key);
     date = opts.date ?? "";
     dateAuto = false;
     reminder = Boolean(opts.reminder);
@@ -690,7 +784,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
 
   input.addEventListener("keydown", (e) => {
     if (e.isComposing) return;
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       void submit();
     }
@@ -698,5 +792,7 @@ export function makeComposer(opts: ComposerOpts): Composer {
 
   const composer: Composer = { node: box, input, focus, blur, setEditing };
   composers.set(key, composer);
+  // 恢复草稿 / 首次挂载后按真实内容高度撑开（此时节点已在 DOM 里）
+  requestAnimationFrame(fitInput);
   return composer;
 }

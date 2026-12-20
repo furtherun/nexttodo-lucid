@@ -1,0 +1,108 @@
+/* ============================================================
+ * 尽览 Lucid · 对话框页公共样式（基础重置 + 标题栏内边距 + 底部按钮 + 响应式）
+ * 每个对话框页只再引入自己用到的那一份样式。
+ * ========================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--nt-font);
+  color: var(--nt-text);
+  background: transparent;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+html.dlg-page body {
+  margin: 0;
+  background: transparent;
+}
+.dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+.dlg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--nt-radius-button, 14px);
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.16s ease;
+}
+.dlg-btn svg,
+.dlg-btn nt-icon {
+  display: block;
+  color: inherit;
+}
+.dlg-btn.ghost {
+  background: color-mix(in oklab, var(--nt-surface-container) 86%, var(--nt-surface));
+  color: var(--nt-text);
+}
+.dlg-btn:active {
+  transform: scale(0.97);
+}
+.dlg-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dlg-btn:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 400px) {
+  .composer-extra {
+    margin-left: 0;
+    padding: 8px;
+  }
+  .composer-wrap {
+    padding: 0 12px 10px;
+  }
+  .dlg {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .dayplan-row {
+    gap: 6px;
+  }
+  .dayplan-act {
+    width: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

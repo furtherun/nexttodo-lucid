@@ -1,0 +1,255 @@
+/* 快捷添加对话框（quick-add）样式：行内编辑区与快捷添加面板。 */
+
+/* ===== 行内编辑区 ===== */
+
+.composer-wrap {
+  padding: 0 14px 10px;
+}
+.acc-body > .composer-wrap,
+.plan-body > .composer-wrap {
+  border-top: 0.5px solid var(--nt-outline-variant);
+  padding-top: 6px;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.composer-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+}
+.composer-check {
+  flex: none;
+  align-self: flex-start;
+  width: 22px;
+  height: 22px;
+  margin-top: 11px;
+  border: 1.5px dashed color-mix(in oklab, var(--nt-outline) 72%, transparent);
+  border-radius: 50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* 单行时上下内边距对称（(44-24)/2=10），文本与光标垂直居中；内容变多由脚本撑高保持同样留白 */
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.composer-input::placeholder {
+  color: var(--nt-outline);
+}
+.composer-ai {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--nt-primary) 10%, transparent);
+  color: var(--nt-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+.composer-ai:active {
+  transform: scale(0.92);
+}
+.composer-ai:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.composer-ai:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.composer-ai.busy nt-icon {
+  animation: ai-spin 0.9s linear infinite;
+}
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* AI 与「加入列表」按钮：只在真正进入输入（聚焦）时才显示，折叠的「添加事项」行不显示 */
+.composer:not(.editing) .composer-ai,
+.composer:not(.editing) .composer-send {
+  display: none;
+}
+
+.composer-send {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+}
+.composer-send:active {
+  transform: scale(0.92);
+}
+.composer-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.composer-send:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.composer-send svg {
+  display: block;
+}
+
+.composer-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 34px;
+  padding: 10px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 45%, transparent);
+  border-radius: calc(var(--nt-radius-small) + 2px);
+  background: color-mix(in oklab, var(--nt-surface-container) 78%, transparent);
+}
+.composer:not(.editing) .composer-extra {
+  display: none;
+}
+
+.composer-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.composer-chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+button.chip {
+  cursor: pointer;
+}
+button.chip:active {
+  filter: brightness(0.94);
+}
+.chip.unset {
+  background: color-mix(in oklab, var(--nt-outline-variant) 30%, var(--nt-surface));
+  color: var(--nt-text-variant);
+}
+button.chip.unset:active {
+  background: color-mix(in oklab, var(--nt-outline-variant) 44%, var(--nt-surface));
+}
+.chip nt-icon {
+  flex: none;
+  opacity: 0.9;
+}
+.chip > span {
+  min-width: 0;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-time {
+  padding-right: 4px;
+}
+
+.composer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tool {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--nt-surface-container) 80%, transparent);
+  color: var(--nt-text-variant);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.tool:active {
+  transform: scale(0.94);
+}
+.tool.on {
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+}
+
+.dlg-quick {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+.dlg-quick .composer-row {
+  min-height: 50px;
+}
+.dlg-quick .composer-input {
+  min-height: 50px;
+  padding: 13px 0;
+}
+.dlg-quick .composer-check {
+  margin-top: 14px;
+}
+.dlg-quick .composer-ai,
+.dlg-quick .composer-send {
+  margin-top: 5px;
+}
+.dlg-quick .composer-extra {
+  margin-left: 0;
+}
+
+/* 「规划今天」对话框内容：说明 + 待规划事项列表 + 三个快捷键 */

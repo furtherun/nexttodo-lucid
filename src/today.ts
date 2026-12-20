@@ -14,6 +14,7 @@ import {
   type Slot,
 } from "./core";
 import { beginRender, isEditing, makeComposer, restoreComposerFocus } from "./composer";
+import { batchSetPage } from "./batch";
 import { taskCard, overdueSection } from "./task-row";
 import { setFab } from "./quick-add";
 import { refreshSearch } from "./search";
@@ -29,10 +30,23 @@ export function renderToday(slots: Record<Slot, string>, tasks: Task[], showExis
   const today = todayStr();
   const mine = tasks.filter((t) => isOpen(t) && t.due?.date === today);
   const onChange = () => drawToday();
+  const selectable: Task[] = [];
+  const seen = new Set<string>();
+  const addSelectable = (list: Task[]) => {
+    for (const t of list) {
+      if (seen.has(t.id)) continue;
+      seen.add(t.id);
+      selectable.push(t);
+    }
+  };
 
   const nodes: HTMLElement[] = [];
-  const overdue = overdueSection(overdueTasks(tasks, today), { onChange });
-  if (overdue) nodes.push(overdue);
+  const overdueList = overdueTasks(tasks, today);
+  const overdue = overdueSection(overdueList, { onChange });
+  if (overdue) {
+    nodes.push(overdue);
+    addSelectable(overdueList);
+  }
 
   // 今天没有时间的事项：不放进上午，单独摘成一块排在上午前面（只放列表，不加标题）
   const untimed = mine
@@ -46,6 +60,7 @@ export function renderToday(slots: Record<Slot, string>, tasks: Task[], showExis
     body.append(taskCard(untimed, { onChange }));
     sec.append(body);
     nodes.push(sec);
+    addSelectable(untimed);
   }
 
   for (const slot of SLOTS) {
@@ -88,6 +103,7 @@ export function renderToday(slots: Record<Slot, string>, tasks: Task[], showExis
     body.className = "acc-body";
     if (hasContent) {
       body.append(taskCard(inSlot, { onChange }));
+      addSelectable(inSlot);
     }
 
     const comp = makeComposer({
@@ -108,6 +124,7 @@ export function renderToday(slots: Record<Slot, string>, tasks: Task[], showExis
   }
 
   todaySlotsEl.replaceChildren(...nodes);
+  batchSetPage({ key: "today", tasks: selectable, rerender: () => drawToday() });
   restoreComposerFocus();
 }
 
@@ -117,7 +134,8 @@ export async function drawToday(): Promise<void> {
   const today = todayStr();
   setFab({
     title: zh ? "添加到今天" : "Add to Today",
-    composer: { date: today, time: timeOf(slots, "morning") },
+    // 今天页右下角加号：只默认落到今天的日期，不带默认时间（需要时可在面板里点时间芯片设置）
+    composer: { date: today },
     onAdded: () => drawToday(),
   });
   refreshSearch("today");

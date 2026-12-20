@@ -6,6 +6,8 @@ import { drawHome, initHome } from "./home";
 import { drawToday, todayTitle } from "./today";
 import { drawPlan, planTitle } from "./plan";
 import { drawBoard } from "./board";
+import { drawTrash, initTrash } from "./trash";
+import { batchClearPage, initBatch } from "./batch";
 import { initSearch, searchEnter } from "./search";
 import { initQuickAdd, setFab } from "./quick-add";
 import { initPlanToday } from "./day-plan";
@@ -16,6 +18,7 @@ const homeEl = $("#home");
 const todayEl = $("#today");
 const planEl = $("#plan");
 const boardEl = $("#board");
+const trashEl = $("#trash");
 
 /** 手机与窄窗口：官方要求据此适配布局。 */
 function applyLayout(): void {
@@ -47,6 +50,7 @@ function show(name: View): void {
   todayEl.hidden = name !== "today";
   planEl.hidden = name !== "plan";
   boardEl.hidden = name !== "board";
+  trashEl.hidden = name !== "trash";
 }
 
 function leaveSub(): void {
@@ -56,6 +60,7 @@ function leaveSub(): void {
 
 function goHome(): void {
   leaveSub();
+  batchClearPage();
   clearActiveComposer();
   setFab(null);
   boardId = null;
@@ -66,6 +71,7 @@ function goHome(): void {
 }
 
 async function openBoard(id: string): Promise<void> {
+  batchClearPage();
   clearActiveComposer();
   setFab(null);
   if (id === "today") {
@@ -76,6 +82,9 @@ async function openBoard(id: string): Promise<void> {
     show("plan");
     searchEnter("plan", false);
     await drawPlan();
+  } else if (id === "trash") {
+    show("trash");
+    await drawTrash();
   } else {
     boardId = id;
     show("board");
@@ -98,10 +107,10 @@ actions.home = goHome;
  * 重绘：数据 / 上下文变化，跨天
  * ========================================================== */
 
-/** 用户正在输入框里打字（含草稿）时不重绘，避免打断输入。 */
+/** 用户正在输入框/多行编辑区里打字（含草稿）时不重绘，避免打断输入、吞掉光标与撤销记录。 */
 function typing(): boolean {
   const a = document.activeElement;
-  return a instanceof HTMLInputElement && a.value.length > 0;
+  return (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement) && a.value.length > 0;
 }
 
 let pendingRedraw = false;
@@ -115,6 +124,7 @@ function redraw(): void {
   if (view === "today") void drawToday();
   else if (view === "plan") void drawPlan();
   else if (view === "board" && boardId) void drawBoard(boardId);
+  else if (view === "trash") void drawTrash();
   else if (view === "home") void drawHome();
 }
 
@@ -127,7 +137,10 @@ function refreshIfTimeChanged(): void {
   // 跨天一定要重画；今天/计划页的「已过时刻算逾期」还依赖当前时刻，
   // 时间流过某个事项的时刻时也要刷新标识（这两页没有可拖动排序，重建不会打断手势）。
   const clock = `${new Date().getHours()}:${new Date().getMinutes()}`;
-  const need = t !== currentDay || ((view === "today" || view === "plan") && clock !== currentClock);
+  const need =
+    t !== currentDay ||
+    ((view === "today" || view === "plan") && clock !== currentClock) ||
+    view === "trash";
   currentDay = t;
   currentClock = clock;
   if (need) redraw();
@@ -151,4 +164,16 @@ initSearch();
 initQuickAdd();
 initPlanToday(() => redraw());
 initHome();
+initTrash();
+initBatch();
 void drawHome();
+
+/* 后台页会把刚删除的事项写进「最近删除」缓存；这里等它写完再刷新一次 */
+let recentRefresh = 0;
+nt.on("task.deleted", () => {
+  window.clearTimeout(recentRefresh);
+  recentRefresh = window.setTimeout(() => {
+    if (view === "home") void drawHome();
+    else if (view === "trash") void drawTrash();
+  }, 350);
+});

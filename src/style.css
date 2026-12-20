@@ -57,13 +57,33 @@ button {
 #plan .page-title {
   color: color-mix(in oklab, var(--nt-color-indigo) 86%, var(--nt-text));
 }
+/* 计划 / 板块页：标题 + 右侧「多选」按钮 */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.page-head .select-toggle {
+  margin: 0 -6px 2px 0;
+}
 
-/* 今天页顶部：标题 + 右侧小字「规划今天」 */
+/* 今天页顶部：标题 + 右侧小字「规划今天」与「多选」 */
 .today-top {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
+}
+.page-actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -6px 2px 0;
+}
+.today-top .plan-today-link {
+  margin: 0;
 }
 .plan-today-link {
   flex: none;
@@ -125,6 +145,82 @@ button {
   display: none;
 }
 
+/* ===== 首页顶部：搜索 + 三点按钮 ===== */
+
+.home-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-top[hidden] {
+  display: none;
+}
+.home-top .search {
+  flex: 1;
+  min-width: 0;
+}
+.home-more {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 70%, transparent);
+  border-radius: calc(var(--nt-radius) + 2px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--nt-surface-container) 84%, transparent);
+  color: var(--nt-text-variant);
+  cursor: pointer;
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.home-more:active {
+  transform: scale(0.94);
+  background: var(--nt-press);
+}
+.home-more:hover {
+  border-color: color-mix(in oklab, var(--nt-outline-variant) 90%, transparent);
+}
+.home-more:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.home-more[hidden] {
+  display: none;
+}
+
+/* 编辑列表模式的顶部条 */
+.home-edit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 0 0 4px;
+}
+.home-edit-bar[hidden] {
+  display: none;
+}
+.home-edit-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--nt-text);
+}
+.edit-done {
+  gap: 4px;
+  margin-right: -8px;
+  font-weight: 600;
+}
+.edit-done nt-icon {
+  color: inherit;
+}
+
 /* ===== 首页 · 六宫格（色调玻璃 + 渐变图标） ===== */
 
 .grid {
@@ -157,6 +253,9 @@ button {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   box-shadow: var(--nt-card-edge);
   -webkit-backdrop-filter: var(--nt-card-backdrop);
   backdrop-filter: var(--nt-card-backdrop);
@@ -211,7 +310,8 @@ button {
   border: 1px solid color-mix(in oklab, var(--tint) 24%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--nt-surface) 70%, transparent);
 }
-.tile-icon nt-icon {
+.tile-icon nt-icon,
+.tile-icon nt-glyph {
   color: inherit;
 }
 
@@ -278,6 +378,9 @@ button {
 .tile-label {
   grid-column: 1 / -1;
   align-self: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -290,17 +393,24 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 4px 4px 0;
   font-size: 15px;
   font-weight: 600;
   color: var(--nt-text);
+}
+.section-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -8px;
 }
 
 .link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin: 0 -8px 0 0;
+  margin: 0;
   padding: 0 8px;
   border: 0;
   border-radius: 12px;
@@ -315,9 +425,859 @@ button {
   background: var(--nt-press);
 }
 
-.add-list {
-  align-self: center;
-  margin-top: calc(var(--nt-space) * -0.5);
+/* 首页「我的列表」：nt-card 自带 --nt-card-margin，页面已有左右留白，这里归零才和宫格同宽（同官方文件夹页 16px 边距） */
+#lists-card {
+  margin-inline: 0;
+}
+
+/* ===== 编辑列表模式（宫格 + 我的列表合成一列） ===== */
+
+.edit-panel {
+  display: flex;
+  flex-direction: column;
+}
+.edit-panel[hidden] {
+  display: none;
+}
+.edit-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.edit-hint {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--nt-text-variant);
+}
+.edit-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.edit-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 2px 4px 0;
+}
+.edit-sec-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nt-text-variant);
+}
+.edit-sec-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nt-text);
+}
+.edit-sec-meta {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+.edit-sec-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 36px;
+  margin-left: auto;
+  margin-right: -6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.edit-sec-add:active {
+  background: var(--nt-press);
+}
+.edit-sec-add:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+.edit-rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--nt-radius);
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 58%, transparent);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge);
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.edit-rows.drop-target {
+  border-color: color-mix(in oklab, var(--nt-primary) 50%, var(--nt-outline-variant));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--nt-primary) 12%, transparent);
+}
+.edit-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 4px 4px 4px 6px;
+  background: var(--nt-group);
+}
+.edit-row + .edit-row {
+  border-top: 0.5px solid var(--nt-outline-variant);
+}
+.edit-row.edit-dragging {
+  opacity: 0.35;
+}
+.edit-del {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: color-mix(in oklab, var(--nt-error) 88%, var(--nt-text));
+  cursor: pointer;
+}
+.edit-del:active {
+  background: color-mix(in oklab, var(--nt-error) 12%, transparent);
+}
+.edit-del:focus-visible {
+  outline: 2px solid var(--nt-error);
+  outline-offset: -4px;
+}
+.edit-del svg {
+  display: block;
+}
+.edit-check {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--nt-on-primary);
+  cursor: pointer;
+}
+.edit-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in oklab, var(--nt-outline) 78%, transparent);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.edit-check.on .edit-ring {
+  border-color: var(--nt-primary);
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+}
+.edit-check:active .edit-ring {
+  transform: scale(0.88);
+}
+.edit-check:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -4px;
+}
+.edit-check svg,
+.edit-check nt-icon {
+  display: block;
+  color: inherit;
+}
+.edit-ico {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--nt-text-variant);
+}
+.edit-ico.preset {
+  border-radius: 11px;
+  color: color-mix(in oklab, var(--tint) 74%, var(--nt-text));
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--tint) 30%, var(--nt-surface)) 0%,
+    color-mix(in oklab, var(--tint) 14%, var(--nt-surface-container)) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--tint) 24%, transparent);
+}
+.edit-ico nt-icon,
+.edit-ico nt-glyph {
+  color: inherit;
+}
+.edit-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--nt-text);
+}
+.edit-tail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.edit-info {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--nt-text-variant);
+  cursor: pointer;
+}
+.edit-info:active {
+  background: var(--nt-press);
+  color: var(--nt-primary);
+}
+.edit-info:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+.edit-info svg {
+  display: block;
+  pointer-events: none;
+}
+.edit-handle {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--nt-text-variant);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.edit-handle:active {
+  background: var(--nt-press);
+  cursor: grabbing;
+}
+.edit-handle:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+.edit-handle svg {
+  display: block;
+  pointer-events: none;
+}
+.edit-marker {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--nt-primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--nt-primary) 18%, transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+.edit-slot-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-top: 0.5px dashed color-mix(in oklab, var(--nt-outline-variant) 85%, transparent);
+  font-size: 12.5px;
+  color: var(--nt-text-variant);
+}
+.edit-empty {
+  padding: 18px 14px;
+  font-size: 13px;
+  color: var(--nt-text-variant);
+  text-align: center;
+}
+.edit-add-form {
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--nt-outline-variant);
+}
+.edit-ghost {
+  position: fixed;
+  z-index: 200;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--nt-surface-high, var(--nt-surface));
+  box-shadow: 0 4px 10px color-mix(in oklab, var(--nt-inverse-surface) 16%, transparent),
+    0 16px 36px color-mix(in oklab, var(--nt-inverse-surface) 26%, transparent);
+  opacity: 0.96;
+  pointer-events: none;
+  overflow: hidden;
+}
+.edit-ghost .edit-row {
+  border: 0;
+  background: transparent;
+}
+
+/* 首页列表末尾的「最近删除」行：与文件夹行同样使用 nt-row（真实宿主里默认槽在块级 .main 内，
+ * 图标必须保持 inline-flex 才能和标题同一行，且与 nt-glyph 一样是 22px 纯描边图标） */
+.recent-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  color: color-mix(in oklab, var(--nt-error) 86%, var(--nt-text));
+}
+.recent-ico svg {
+  display: block;
+}
+
+/* ===== 最近删除页 ===== */
+
+#trash .page-title {
+  color: color-mix(in oklab, var(--nt-error) 82%, var(--nt-text));
+}
+.trash-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.trash-head-actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -6px 4px 0;
+}
+.trash-head-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.trash-head-btn.danger {
+  color: color-mix(in oklab, var(--nt-error) 86%, var(--nt-text));
+}
+.trash-head-btn:active {
+  background: var(--nt-press);
+}
+.trash-head-btn:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+.trash-head-btn svg,
+.trash-head-btn nt-icon {
+  display: block;
+  color: inherit;
+}
+.trash-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--nt-primary) 16%, var(--nt-outline-variant));
+  border-radius: calc(var(--nt-radius) + 1px);
+  background: color-mix(in oklab, var(--nt-primary) 7%, var(--nt-surface-container));
+}
+.trash-note-ico {
+  flex: none;
+  display: inline-flex;
+  margin-top: 1px;
+  color: var(--nt-primary);
+}
+.trash-note-ico svg,
+.trash-note-ico nt-icon {
+  display: block;
+}
+.trash-note p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--nt-text) 74%, var(--nt-text-variant));
+}
+.trash-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.trash-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--nt-radius);
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 60%, transparent);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge);
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+}
+.trash-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 0;
+  background: var(--nt-group);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+.trash-row + .trash-row {
+  border-top: 0.5px solid var(--nt-outline-variant);
+}
+.trash-row:active {
+  background: var(--nt-press);
+}
+.trash-row:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+.trash-row.selected {
+  background: color-mix(in oklab, var(--nt-primary) 9%, var(--nt-group));
+}
+.trash-lead {
+  flex: none;
+  width: 32px;
+  display: grid;
+  place-items: center;
+}
+.trash-item-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: color-mix(in oklab, var(--nt-error) 80%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-error) 10%, var(--nt-surface-container));
+}
+.trash-item-ico svg,
+.trash-ring svg {
+  display: block;
+}
+.trash-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in oklab, var(--nt-outline) 78%, transparent);
+  display: grid;
+  place-items: center;
+  color: var(--nt-on-primary);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.trash-ring.on {
+  border-color: var(--nt-primary);
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+}
+.trash-row:active .trash-ring {
+  transform: scale(0.9);
+}
+.trash-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.trash-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.38;
+  color: var(--nt-text);
+  overflow-wrap: anywhere;
+}
+.trash-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--nt-text-variant);
+}
+.trash-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.trash-meta-item svg,
+.trash-meta-item nt-icon {
+  flex: none;
+  display: block;
+  color: var(--nt-outline);
+}
+.trash-tail {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.trash-restore-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nt-primary);
+  white-space: nowrap;
+}
+.trash-restore-hint svg {
+  display: block;
+}
+.trash-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 44px 16px 20px;
+  font-size: 14px;
+  color: var(--nt-text-variant);
+}
+.trash-empty-ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--nt-outline-variant) 28%, transparent);
+  color: var(--nt-text-variant);
+}
+.trash-empty p {
+  margin: 0;
+}
+.trash-empty .dlg-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* 列表页批量操作条：沿用最近删除页操作条的外形 */
+.trash-bar.batch-bar {
+  width: min(calc(100vw - 24px), 600px);
+}
+.batch-move-short {
+  display: none;
+}
+@media (max-width: 480px) {
+  .batch-move-long {
+    display: none;
+  }
+  .batch-move-short {
+    display: inline;
+  }
+}
+/* 窄屏上收紧批量条的间距与字号，保证「取消全选 + 计数 + 三个动作」不截断 */
+@media (max-width: 420px) {
+  .trash-bar.batch-bar {
+    gap: 2px;
+    padding: 6px;
+  }
+  .trash-bar.batch-bar .trash-bar-btn {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .trash-bar.batch-bar .trash-selected-count {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 380px) {
+  .trash-bar.batch-bar .trash-bar-btn {
+    gap: 3px;
+    padding: 0 5px;
+  }
+}
+/* 选择态下隐藏右下角加号，并给底部操作条留出空间 */
+html.batch-selecting .fab {
+  display: none !important;
+}
+html.batch-selecting .view {
+  padding-bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 最近删除底部批量操作条 */
+.trash-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: min(calc(100vw - 24px), 560px);
+  padding: 8px 8px 8px 6px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 60%, transparent);
+  background: var(--nt-surface-high, var(--nt-surface-container));
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--nt-inverse-surface) 16%, transparent),
+    0 16px 38px color-mix(in oklab, var(--nt-inverse-surface) 24%, transparent);
+  -webkit-backdrop-filter: var(--nt-card-backdrop);
+  backdrop-filter: var(--nt-card-backdrop);
+}
+.trash-bar[hidden] {
+  display: none;
+}
+.trash-bar-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.trash-bar-btn svg,
+.trash-bar-btn nt-icon {
+  display: block;
+  color: inherit;
+}
+.trash-bar-btn:active {
+  background: var(--nt-press);
+}
+.trash-bar-btn:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+.trash-bar-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.trash-bar-btn.primary {
+  color: var(--nt-primary);
+  background: color-mix(in oklab, var(--nt-primary) 11%, transparent);
+}
+.trash-bar-btn.primary:disabled {
+  background: transparent;
+}
+.trash-bar-btn.danger {
+  color: color-mix(in oklab, var(--nt-error) 86%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-error) 10%, transparent);
+}
+.trash-bar-btn.danger:disabled {
+  background: transparent;
+}
+.trash-selected-count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+.trash-bar-gap {
+  flex: 1;
+  min-width: 2px;
+}
+@media (max-width: 380px) {
+  .trash-bar {
+    gap: 2px;
+    padding: 6px;
+  }
+  .trash-bar-btn {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .trash-selected-count {
+    font-size: 11.5px;
+  }
+}
+
+/* ===== 长按 / 更多动作菜单（带图标的动作列表） ===== */
+
+.action-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in oklab, var(--nt-inverse-surface) 38%, transparent);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+.action-scrim.closing {
+  opacity: 0;
+  pointer-events: none;
+}
+.action-panel {
+  width: min(100%, 320px);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: calc(var(--nt-radius) + 6px);
+  background: var(--nt-surface-high, var(--nt-surface-container));
+  color: var(--nt-text);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--nt-inverse-surface) 18%, transparent),
+    0 20px 48px color-mix(in oklab, var(--nt-inverse-surface) 28%, transparent);
+  overflow: hidden;
+  animation: action-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.action-title {
+  padding: 10px 12px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nt-text-variant);
+}
+.action-list {
+  display: flex;
+  flex-direction: column;
+}
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.action-item:active {
+  background: var(--nt-press);
+}
+.action-item:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: -2px;
+}
+.action-ico {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--nt-primary) 10%, transparent);
+  color: var(--nt-primary);
+}
+.action-ico svg,
+.action-ico nt-icon {
+  display: block;
+  color: inherit;
+}
+.action-item.danger {
+  color: color-mix(in oklab, var(--nt-error) 86%, var(--nt-text));
+}
+.action-item.danger .action-ico {
+  background: color-mix(in oklab, var(--nt-error) 12%, transparent);
+  color: var(--nt-error);
+}
+.action-cancel {
+  margin-top: 6px;
+  padding-top: 0;
+  border-top: 0.5px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
+  border-radius: 0 0 14px 14px;
+  color: var(--nt-text-variant);
+}
+.action-cancel .action-ico {
+  background: color-mix(in oklab, var(--nt-outline-variant) 32%, transparent);
+  color: var(--nt-text-variant);
+}
+@keyframes action-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes action-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 560px) {
+  .action-scrim {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .action-panel {
+    width: 100%;
+    max-height: 82dvh;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0;
+    animation: action-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+html.narrow .action-scrim {
+  align-items: flex-end;
+  padding: 0;
+}
+html.narrow .action-panel {
+  width: 100%;
+  max-height: 82dvh;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  animation: action-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .folder-name {
@@ -342,39 +1302,6 @@ nt-row.folder-dragging {
   color: var(--nt-text-variant);
   font-variant-numeric: tabular-nums;
 }
-.folder-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--nt-text-variant);
-}
-.icon-btn {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--nt-text-variant);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.icon-btn:active {
-  background: var(--nt-press);
-}
-.icon-btn.danger {
-  color: var(--nt-error);
-}
-.rename-input {
-  flex: 1;
-  min-width: 0;
-}
-
 .add-form {
   display: flex;
   align-items: center;
@@ -586,6 +1513,19 @@ nt-row.folder-dragging {
 }
 .task-row.is-done .row-front {
   background: color-mix(in oklab, var(--nt-group) 94%, var(--nt-surface-container));
+}
+/* 列表批量选择态：左侧换成选择圈，整行可点选 */
+.task-row.selecting .row-check {
+  color: var(--nt-outline);
+}
+.task-row.selecting .row-check.selected {
+  color: var(--nt-primary);
+}
+.task-row.selected .row-front {
+  background: color-mix(in oklab, var(--nt-primary) 9%, var(--nt-group));
+}
+.task-row.selecting .row-front:active {
+  background: color-mix(in oklab, var(--nt-primary) 14%, var(--nt-group));
 }
 .row-front:has(.row-body:focus-visible) {
   outline: 2px solid var(--nt-primary);
@@ -855,33 +1795,39 @@ nt-row.folder-dragging {
 }
 .composer-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-height: 44px;
 }
 .composer-check {
   flex: none;
+  align-self: flex-start;
   width: 22px;
   height: 22px;
+  margin-top: 11px;
   border: 1.5px dashed color-mix(in oklab, var(--nt-outline) 72%, transparent);
   border-radius: 50%;
   opacity: 0.85;
   pointer-events: none;
 }
+/* 单行时上下内边距对称（(44-24)/2=10），文本与光标垂直居中；内容变多由脚本撑高保持同样留白 */
 .composer-input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: auto;
   min-height: 44px;
-  padding: 0;
+  padding: 10px 0;
   margin: 0;
   border: 0;
   background: transparent;
   color: var(--nt-text);
   font: inherit;
   font-size: 16px;
-  line-height: 1.3;
+  line-height: 24px;
   outline: none;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -893,7 +1839,7 @@ nt-row.folder-dragging {
   width: 40px;
   height: 40px;
   min-height: 0;
-  margin: 0;
+  margin: 2px 0 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -935,7 +1881,7 @@ nt-row.folder-dragging {
   width: 40px;
   height: 40px;
   min-height: 0;
-  margin: 0;
+  margin: 2px 0 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -957,6 +1903,9 @@ nt-row.folder-dragging {
 .composer-send:focus-visible {
   outline: 2px solid var(--nt-primary);
   outline-offset: 2px;
+}
+.composer-send svg {
+  display: block;
 }
 
 .composer-extra {
@@ -1098,275 +2047,6 @@ button.chip.unset:active {
   color: inherit;
 }
 
-/* ===== 对话框内容（标题栏、遮罩与手机上的底部面板都由宿主 nt.ui.dialog 提供） ===== */
-
-html.dlg-page body {
-  margin: 0;
-  background: transparent;
-}
-.dlg {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 2px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-}
-.dlg-quick {
-  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-}
-.dlg-quick .composer-row {
-  min-height: 50px;
-}
-.dlg-quick .composer-input {
-  height: 50px;
-  min-height: 50px;
-}
-.dlg-quick .composer-extra {
-  margin-left: 0;
-}
-
-/* 「规划今天」对话框内容：说明 + 待规划事项列表 + 三个快捷键 */
-.dlg-dayplan {
-  gap: 4px;
-}
-.dayplan-note {
-  margin: 0;
-  padding: 0 2px 2px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--nt-text-variant);
-}
-.dayplan-body {
-  min-height: 0;
-  max-height: 360px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 2px 2px;
-  -webkit-overflow-scrolling: touch;
-}
-.dayplan-list {
-  display: flex;
-  flex-direction: column;
-}
-.dayplan-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 64px;
-  padding: 8px 2px;
-}
-.dayplan-row + .dayplan-row {
-  border-top: 0.5px solid var(--nt-outline-variant);
-}
-.dayplan-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.dayplan-title {
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--nt-text);
-  overflow-wrap: anywhere;
-}
-.dayplan-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--nt-text-variant);
-}
-.dayplan-acts {
-  flex: none;
-  display: flex;
-  gap: 4px;
-}
-.dayplan-act {
-  width: 50px;
-  min-height: 48px;
-  padding: 4px 2px;
-  border: 0;
-  border-radius: 12px;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  background: color-mix(in oklab, var(--nt-surface-container) 88%, transparent);
-  color: var(--nt-text-variant);
-  font: inherit;
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1.1;
-  cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.16s ease;
-}
-.dayplan-act nt-icon {
-  color: inherit;
-}
-.dayplan-act span {
-  pointer-events: none;
-  white-space: nowrap;
-}
-.dayplan-act:active {
-  transform: scale(0.94);
-}
-.dayplan-act:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.dayplan-act:focus-visible {
-  outline: 2px solid var(--nt-primary);
-  outline-offset: 1px;
-}
-.dayplan-act.act-today {
-  color: color-mix(in oklab, var(--nt-color-blue) 82%, var(--nt-text));
-  background: color-mix(in oklab, var(--nt-color-blue) 12%, var(--nt-surface));
-}
-.dayplan-act.act-date {
-  color: color-mix(in oklab, var(--nt-color-indigo) 82%, var(--nt-text));
-  background: color-mix(in oklab, var(--nt-color-indigo) 12%, var(--nt-surface));
-}
-.dayplan-act.act-complete {
-  color: color-mix(in oklab, var(--nt-color-green) 82%, var(--nt-text));
-  background: color-mix(in oklab, var(--nt-color-green) 12%, var(--nt-surface));
-}
-
-/* ===== 「选择标签」对话框内容 ===== */
-
-.dlg-tags {
-  gap: 12px;
-}
-.tag-list {
-  min-height: 40px;
-  max-height: 300px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px 0;
-}
-.tag-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.tag-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--nt-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-.tag-option nt-icon {
-  color: inherit;
-}
-.tag-option.on {
-  border-color: transparent;
-  background: color-mix(in oklab, var(--nt-primary) 16%, var(--nt-surface));
-  color: color-mix(in oklab, var(--nt-primary) 82%, var(--nt-text));
-  font-weight: 600;
-}
-.tag-option:active {
-  background: var(--nt-press);
-}
-.tag-option:focus-visible {
-  outline: 2px solid var(--nt-primary);
-  outline-offset: 2px;
-}
-.tag-empty {
-  padding: 18px 4px;
-  font-size: 13px;
-  color: var(--nt-text-variant);
-  text-align: center;
-}
-.tag-new {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 4px 8px 4px 16px;
-  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
-  border-radius: 999px;
-  background: var(--nt-surface);
-  transition: border-color 0.16s ease;
-}
-.tag-new:focus-within {
-  border-color: var(--nt-primary);
-}
-.tag-new-input {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  min-height: 40px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  color: var(--nt-text);
-  font: inherit;
-  font-size: 16px;
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.tag-new-input::placeholder {
-  color: var(--nt-outline);
-}
-.tag-new-add {
-  flex: none;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--nt-primary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.dlg-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 2px;
-}
-.dlg-btn {
-  min-height: 44px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: var(--nt-radius-button, 14px);
-  background: var(--nt-primary);
-  color: var(--nt-on-primary);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.16s ease;
-}
-.dlg-btn:active {
-  transform: scale(0.97);
-}
-.dlg-btn:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.dlg-btn:focus-visible {
-  outline: 2px solid var(--nt-primary);
-  outline-offset: 2px;
-}
-
 /* ===== 搜索结果（每页顶部搜索框下） ===== */
 
 .search-results {
@@ -1441,23 +2121,6 @@ html.dlg-page body {
   font-size: 13px;
   line-height: 1.5;
   color: var(--nt-text-variant);
-}
-
-/* ===== 设置页（分组卡片与说明文字交给宿主 nt-card 的 label / note 槽） ===== */
-
-#settings {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));
-}
-#settings p {
-  margin: 0;
-}
-.settings-input {
-  width: 96px;
-  max-width: 44vw;
-  text-align: end;
 }
 
 /* ===== 窄屏 / 手机（含 iQOO 15 等 360–430dp 安卓机） ===== */

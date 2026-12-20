@@ -1,4 +1,5 @@
-import "./style.css";
+import "./dialog-base.css";
+import "./dialog-quick.css";
 import { makeComposer } from "./composer";
 
 /* ============================================================
@@ -54,5 +55,64 @@ const comp = makeComposer({
   },
 });
 
+// 让浏览器在 iframe 第一次可聚焦时就把焦点交给输入框
+comp.input.setAttribute("autofocus", "");
 app.replaceChildren(comp.node);
-requestAnimationFrame(() => comp.focus(true));
+
+/* 宿主打开对话框后会把焦点放到面板/关闭键上（Radix Dialog 的 onOpenAutoFocus），
+ * 弹入动画与挂载也可能晚于第一帧。这里在约 5 秒内持续把焦点拉进 iframe 并放到输入框上；
+ * 用户一旦自己在别处按下或按键就立即停手，不再抢焦点。
+ *
+ * 关键点：iframe 自身没有键盘焦点时，里面的 document.activeElement 也可能已经是输入框，
+ * 光看 activeElement 会误以为已经聚焦（光标其实不出现），所以必须同时检查 document.hasFocus()，
+ * 并先调用 window.focus() 把焦点拉进 iframe 再聚焦输入框。 */
+let wantFocus = true;
+let tries = 0;
+const stopFocusing = () => {
+  wantFocus = false;
+};
+document.addEventListener("pointerdown", stopFocusing, { capture: true, once: true });
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.target !== comp.input) stopFocusing();
+  },
+  { capture: true, once: true },
+);
+const inputFocused = () => document.hasFocus() && document.activeElement === comp.input;
+const grabFocus = () => {
+  if (!wantFocus || !comp.node.isConnected) return;
+  if (inputFocused()) return;
+  try {
+    window.focus();
+  } catch {
+    /* ignore */
+  }
+  comp.focus(true);
+  if (!inputFocused()) {
+    try {
+      comp.input.focus({ preventScroll: true });
+    } catch {
+      /* ignore */
+    }
+  }
+};
+const refocus = () => {
+  grabFocus();
+};
+const tryFocus = () => {
+  if (!wantFocus) return;
+  grabFocus();
+  tries += 1;
+  if (tries < 50 && wantFocus) setTimeout(tryFocus, tries < 12 ? 50 : 100);
+};
+// 焦点被宿主（或别的窗口事件）再次拿走时，只要用户还没操作过就继续拉回来
+window.addEventListener("blur", () => {
+  if (wantFocus && comp.node.isConnected) setTimeout(tryFocus, 30);
+});
+window.addEventListener("focus", refocus);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refocus();
+});
+requestAnimationFrame(() => requestAnimationFrame(tryFocus));
+setTimeout(tryFocus, 120);

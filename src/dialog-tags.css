@@ -1,0 +1,103 @@
+/* 选择标签对话框（tags）样式。 */
+
+/* ===== 「选择标签」对话框内容 ===== */
+
+.dlg-tags {
+  gap: 12px;
+}
+.tag-list {
+  min-height: 40px;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 0;
+}
+.tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.tag-option nt-icon {
+  color: inherit;
+}
+.tag-option.on {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--nt-primary) 16%, var(--nt-surface));
+  color: color-mix(in oklab, var(--nt-primary) 82%, var(--nt-text));
+  font-weight: 600;
+}
+.tag-option:active {
+  background: var(--nt-press);
+}
+.tag-option:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 2px;
+}
+.tag-empty {
+  padding: 18px 4px;
+  font-size: 13px;
+  color: var(--nt-text-variant);
+  text-align: center;
+}
+.tag-new {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 8px 4px 16px;
+  border: 1px solid color-mix(in oklab, var(--nt-outline-variant) 75%, transparent);
+  border-radius: 999px;
+  background: var(--nt-surface);
+  transition: border-color 0.16s ease;
+}
+.tag-new:focus-within {
+  border-color: var(--nt-primary);
+}
+.tag-new-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tag-new-input::placeholder {
+  color: var(--nt-outline);
+}
+.tag-new-add {
+  flex: none;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--nt-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

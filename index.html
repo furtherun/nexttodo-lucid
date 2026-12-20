@@ -5,22 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   </head>
   <body>
-    <!-- 尽览：搜索 + 六宫格 + 我的列表 -->
+    <!-- 尽览：搜索 + 三点菜单 + 六宫格 + 我的列表（或编辑列表模式） -->
     <main id="home" class="view">
-      <input id="search" class="search" type="search" autocomplete="off" data-search="home" placeholder="搜索" aria-label="搜索" />
+      <div id="home-top" class="home-top">
+        <input id="search" class="search" type="search" autocomplete="off" data-search="home" placeholder="搜索" aria-label="搜索" />
+        <button id="home-more" class="home-more" type="button" aria-haspopup="menu" aria-label="更多">
+          <nt-icon name="ellipsis" size="22"></nt-icon>
+        </button>
+      </div>
+      <div id="home-edit-bar" class="home-edit-bar" hidden>
+        <span class="home-edit-title" id="home-edit-title">编辑列表</span>
+        <button id="home-edit-done" class="link edit-done" type="button">
+          <nt-icon name="check" size="18"></nt-icon>
+          <span id="home-edit-done-text">完成</span>
+        </button>
+      </div>
       <div id="home-body" class="home-body">
-        <div class="grid" id="stats"></div>
-        <div class="section-head">
-          <span id="lists-title">我的列表</span>
-          <button id="edit-lists" class="link" type="button">编辑</button>
+        <div id="home-normal" class="home-body">
+          <div class="grid" id="stats"></div>
+          <div class="section-head">
+            <span id="lists-title">我的列表</span>
+            <span class="section-actions">
+              <button id="add-list" class="link" type="button">添加列表</button>
+            </span>
+          </div>
+          <div id="add-list-form" class="add-form" hidden>
+            <input id="add-list-input" type="text" maxlength="60" autocomplete="off" placeholder="新列表名称" aria-label="新列表名称" />
+            <nt-button id="add-list-ok">添加</nt-button>
+            <button id="add-list-cancel" class="link" type="button">取消</button>
+          </div>
+          <nt-card id="lists-card"></nt-card>
         </div>
-        <nt-card id="lists-card"></nt-card>
-        <div id="add-list-form" class="add-form" hidden>
-          <input id="add-list-input" type="text" maxlength="60" autocomplete="off" placeholder="新列表名称" aria-label="新列表名称" />
-          <nt-button id="add-list-ok">添加</nt-button>
-          <button id="add-list-cancel" class="link" type="button">取消</button>
-        </div>
-        <button id="add-list" class="link add-list" type="button">添加列表</button>
+        <div id="home-edit" class="edit-panel" hidden></div>
       </div>
       <div id="search-results" class="search-results" data-results="home" hidden></div>
     </main>
@@ -29,7 +45,13 @@
     <main id="today" class="view" hidden>
       <div class="today-top">
         <h1 class="page-title" id="today-title">今天</h1>
-        <button id="plan-today" class="plan-today-link" type="button">规划今天</button>
+        <div class="page-actions">
+          <button id="plan-today" class="plan-today-link" type="button">规划今天</button>
+          <button id="today-select" class="trash-head-btn select-toggle" type="button" data-batch-toggle="today" aria-label="多选" hidden>
+            <nt-icon name="circle-check" size="18"></nt-icon>
+            <span class="select-toggle-label">多选</span>
+          </button>
+        </div>
       </div>
       <input class="search" type="search" autocomplete="off" data-search="today" placeholder="搜索" aria-label="搜索" />
       <div id="today-results" class="search-results" data-results="today" hidden></div>
@@ -38,7 +60,13 @@
 
     <!-- 子页：计划（未来一年；有事项的日期成卡片；空日期灰标题） -->
     <main id="plan" class="view" hidden>
-      <h1 class="page-title" id="plan-title">计划</h1>
+      <div class="page-head">
+        <h1 class="page-title" id="plan-title">计划</h1>
+        <button id="plan-select" class="trash-head-btn select-toggle" type="button" data-batch-toggle="plan" aria-label="多选" hidden>
+          <nt-icon name="circle-check" size="18"></nt-icon>
+          <span class="select-toggle-label">多选</span>
+        </button>
+      </div>
       <input class="search" type="search" autocomplete="off" data-search="plan" placeholder="搜索" aria-label="搜索" />
       <div id="plan-results" class="search-results" data-results="plan" hidden></div>
       <div id="plan-groups"></div>
@@ -46,11 +74,78 @@
 
     <!-- 子页：板块（全部 / 旗标 / 紧急 / 完成 / 文件夹） -->
     <main id="board" class="view" hidden>
-      <h1 class="page-title" id="board-title"></h1>
+      <div class="page-head">
+        <h1 class="page-title" id="board-title"></h1>
+        <button id="board-select" class="trash-head-btn select-toggle" type="button" data-batch-toggle="board" aria-label="多选" hidden>
+          <nt-icon name="circle-check" size="18"></nt-icon>
+          <span class="select-toggle-label">多选</span>
+        </button>
+      </div>
       <input class="search" type="search" autocomplete="off" data-search="board" placeholder="搜索" aria-label="搜索" />
       <div id="board-results" class="search-results" data-results="board" hidden></div>
       <div id="board-body"></div>
     </main>
+
+    <!-- 子页：最近删除（缓存近 30 天删除的事项；有内容时才从首页进入） -->
+    <main id="trash" class="view" hidden>
+      <div class="trash-head">
+        <h1 class="page-title" id="trash-title">最近删除</h1>
+        <div class="trash-head-actions">
+          <button id="trash-select-toggle" class="trash-head-btn" type="button">
+            <nt-icon name="circle-check" size="18"></nt-icon>
+            <span id="trash-select-label">多选</span>
+          </button>
+          <button id="trash-clear" class="trash-head-btn danger" type="button">
+            <nt-icon name="trash-2" size="18"></nt-icon>
+            <span id="trash-clear-label">清空</span>
+          </button>
+        </div>
+      </div>
+      <div class="trash-note" role="note">
+        <span class="trash-note-ico"><nt-icon name="info" size="18"></nt-icon></span>
+        <p id="trash-note-text"></p>
+      </div>
+      <div id="trash-body" class="trash-body"></div>
+      <div id="trash-bar" class="trash-bar" hidden>
+        <button id="trash-select-all" class="trash-bar-btn" type="button">
+          <nt-icon name="check" size="17"></nt-icon>
+          <span id="trash-select-all-label">全选</span>
+        </button>
+        <span id="trash-selected-count" class="trash-selected-count">已选 0 项</span>
+        <span class="trash-bar-gap"></span>
+        <button id="trash-move" class="trash-bar-btn primary" type="button" disabled>
+          <nt-icon name="folder" size="17"></nt-icon>
+          <span id="trash-move-label">移动到列表</span>
+        </button>
+        <button id="trash-delete" class="trash-bar-btn danger" type="button" disabled>
+          <nt-icon name="trash-2" size="17"></nt-icon>
+          <span id="trash-delete-label">删除</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 列表页批量操作条（今天 / 计划 / 全部 / 旗标 / 紧急 / 完成 / 文件夹） -->
+    <div id="batch-bar" class="trash-bar batch-bar" role="toolbar" aria-label="批量操作" hidden>
+      <button id="batch-select-all" class="trash-bar-btn" type="button">
+        <nt-icon name="check" size="17"></nt-icon>
+        <span id="batch-select-all-label">全选</span>
+      </button>
+      <span id="batch-count" class="trash-selected-count">已选 0 项</span>
+      <span class="trash-bar-gap"></span>
+      <button id="batch-done" class="trash-bar-btn primary" type="button" disabled>
+        <nt-icon name="check" size="17"></nt-icon>
+        <span id="batch-done-label">完成</span>
+      </button>
+      <button id="batch-move" class="trash-bar-btn" type="button" disabled>
+        <nt-icon name="folder" size="17"></nt-icon>
+        <span id="batch-move-long" class="batch-move-long">移动到列表</span>
+        <span id="batch-move-short" class="batch-move-short">移动</span>
+      </button>
+      <button id="batch-delete" class="trash-bar-btn danger" type="button" disabled>
+        <nt-icon name="trash-2" size="17"></nt-icon>
+        <span id="batch-delete-label">删除</span>
+      </button>
+    </div>
 
     <!-- 右下角悬浮加号：点开宿主原生对话框「添加事项」（今天 / 旗标 / 紧急 / 全部 / 每个列表页快捷添加） -->
     <button id="fab" class="fab" type="button" hidden aria-label="添加事项">

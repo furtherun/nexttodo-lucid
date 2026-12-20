@@ -13,6 +13,7 @@ import {
   type MonthDay,
 } from "./core";
 import { beginRender, isEditing, makeComposer, restoreComposerFocus } from "./composer";
+import { batchSetPage } from "./batch";
 import { taskCard, overdueSection } from "./task-row";
 import { refreshSearch } from "./search";
 
@@ -91,8 +92,21 @@ export function renderPlan(cfg: MonthDay, tasks: Task[], showExisting: boolean):
   const onChange = () => drawPlan();
 
   const nodes: HTMLElement[] = [];
-  const overdue = overdueSection(overdueTasks(tasks, today), { onChange });
-  if (overdue) nodes.push(overdue);
+  const selectable: Task[] = [];
+  const seen = new Set<string>();
+  const addSelectable = (list: Task[]) => {
+    for (const t of list) {
+      if (seen.has(t.id)) continue;
+      seen.add(t.id);
+      selectable.push(t);
+    }
+  };
+  const overdueList = overdueTasks(tasks, today);
+  const overdue = overdueSection(overdueList, { onChange });
+  if (overdue) {
+    nodes.push(overdue);
+    addSelectable(overdueList);
+  }
 
   for (const item of items) {
     const key = `plan:${item.key}`;
@@ -161,6 +175,7 @@ export function renderPlan(cfg: MonthDay, tasks: Task[], showExisting: boolean):
     body.className = "plan-body";
     if (hasContent) {
       body.append(taskCard(dayTasks, { onChange }));
+      addSelectable(dayTasks);
     }
 
     const addRow = document.createElement("button");
@@ -194,6 +209,7 @@ export function renderPlan(cfg: MonthDay, tasks: Task[], showExisting: boolean):
   }
 
   planGroupsEl.replaceChildren(...nodes);
+  batchSetPage({ key: "plan", tasks: selectable, rerender: () => drawPlan() });
   restoreComposerFocus();
 }
 

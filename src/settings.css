@@ -1,0 +1,42 @@
+/* ============================================================
+ * 尽览 Lucid · 设置页样式（只包含基础重置与设置页用到的规则）
+ * ========================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--nt-font);
+  color: var(--nt-text);
+  background: transparent;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+/* ===== 设置页（分组卡片与说明文字交给宿主 nt-card 的 label / note 槽） ===== */
+
+#settings {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));
+}
+#settings p {
+  margin: 0;
+}
+.settings-input {
+  width: 96px;
+  max-width: 44vw;
+  text-align: end;
+}
+

@@ -1,30 +1,29 @@
 {
   "name": { "zh": "尽览", "en": "Lucid" },
   "description": {
-    "zh": "一屏看清：今天三段、计划、全部、旗标、紧急、完成与文件夹，支持搜索。",
-    "en": "An at-a-glance board: today in three slots, planned, all, flagged, urgent, done, folders and search."
+    "zh": "一屏看清今天、计划、全部、旗标、紧急、完成与我的列表，支持搜索。",
+    "en": "An at-a-glance board: today, planned, all, flagged, urgent, done and your lists, with search."
   },
   "author": { "name": "furtherun", "url": "https://github.com/furtherun" },
-  "version": "2.2.0",
+  "version": "2.13.0",
   "api": "1.3",
   "categories": ["view", "reminder", "theme"],
   "icon": "icon.svg",
   "screenshots": [
-    "screenshots/01-home.jpg",
-    "screenshots/02-today.jpg",
-    "screenshots/03-plan.jpg",
-    "screenshots/04-quick-add.jpg",
-    "screenshots/05-dark.jpg"
+    "screenshots/01-home.jpg"
   ],
   "screens": ["phone", "computer"],
   "permissions": ["read", "write", "ai"],
+  "background": "background.html",
   "pages": [
     { "id": "overview", "title": { "zh": "尽览", "en": "Lucid" }, "icon": "icon.svg", "file": "index.html" }
   ],
   "dialogs": [
     { "id": "quick-add", "file": "dialogs/quick-add.html" },
     { "id": "plan-today", "file": "dialogs/plan-today.html" },
-    { "id": "tags", "file": "dialogs/tags.html" }
+    { "id": "tags", "file": "dialogs/tags.html" },
+    { "id": "pick-folder", "file": "dialogs/pick-folder.html" },
+    { "id": "folder-info", "file": "dialogs/folder-info.html" }
   ],
   "settings": "settings.html",
   "themes": [

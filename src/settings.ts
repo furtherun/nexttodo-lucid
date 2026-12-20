@@ -1,4 +1,4 @@
-import "./style.css";
+import "./settings.css";
 
 type Slot = "morning" | "afternoon" | "evening";
 type MonthDayMode = "start" | "end" | "fixed";
@@ -20,7 +20,7 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string): T => document.quer
 
 /* ---- 分组标题与说明（标题走 nt-card 的 label，说明走 note 槽，沿用应用设置页排版） ---- */
 $("#card-show").setAttribute("label", zh ? "显示" : "Display");
-$("#card-slots").setAttribute("label", zh ? "默认填报时间" : "Default due times");
+$("#card-slots").setAttribute("label", zh ? "默认事项时间" : "Default due times");
 $("#card-monthday").setAttribute("label", zh ? "计划 · 月份默认日期" : "Planned · default day of month");
 
 $("#show-desc").textContent = zh

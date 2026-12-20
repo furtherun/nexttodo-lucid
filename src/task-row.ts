@@ -1,6 +1,7 @@
 import type { Task } from "@nexttodo/plugin";
 import { makeDragSort } from "./drag";
 import { zh, iconEl, isDone, hasReminder, isOverdue, shortDate, todayStr } from "./core";
+import { batchIsSelecting, batchIsPicked, batchToggle } from "./batch";
 
 /* ============================================================
  * 事项行：只保留轻量的列表展示与原生入口，改期 / 移动 / 删除等一律走应用自己的“事项详情”：
@@ -54,8 +55,11 @@ async function setDone(t: Task, done: boolean, ctx: TaskRowCtx): Promise<void> {
 
 export function taskRow(t: Task, ctx: TaskRowCtx): HTMLElement {
   const done = isDone(t);
+  const selecting = batchIsSelecting();
+  const picked = selecting && batchIsPicked(t.id);
   const row = document.createElement("div");
-  row.className = "task-row" + (done ? " is-done" : "");
+  row.className =
+    "task-row" + (done ? " is-done" : "") + (selecting ? " selecting" : "") + (picked ? " selected" : "");
   row.dataset.id = t.id;
   row.dataset.sortKey = t.sort_key ?? "";
 
@@ -65,16 +69,34 @@ export function taskRow(t: Task, ctx: TaskRowCtx): HTMLElement {
 
   const check = document.createElement("button");
   check.type = "button";
-  check.className = "row-check" + (done ? " done" : "");
+  check.className = "row-check" + (selecting ? (picked ? " selected" : "") : done ? " done" : "");
   check.setAttribute("role", "checkbox");
-  check.setAttribute("aria-checked", String(done));
+  check.setAttribute("aria-checked", String(selecting ? picked : done));
   check.setAttribute(
     "aria-label",
-    done ? (zh ? "恢复为未完成" : "Mark as not done") : zh ? "标记完成" : "Mark as done",
+    selecting
+      ? picked
+        ? zh
+          ? "取消选择"
+          : "Deselect"
+        : zh
+          ? "选择事项"
+          : "Select task"
+      : done
+        ? zh
+          ? "恢复为未完成"
+          : "Mark as not done"
+        : zh
+          ? "标记完成"
+          : "Mark as done",
   );
-  check.append(iconEl(done ? "circle-check" : "circle", 22));
+  check.append(iconEl(selecting ? (picked ? "circle-check" : "circle") : done ? "circle-check" : "circle", 22));
   check.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (batchIsSelecting()) {
+      batchToggle(t.id);
+      return;
+    }
     void setDone(t, !done, ctx);
   });
 
@@ -132,20 +154,25 @@ export function taskRow(t: Task, ctx: TaskRowCtx): HTMLElement {
   front.append(check, body);
   row.append(front);
 
-  /* ---- 交互：点击打开原生详情、长按拖动排序 ---- */
+  /* ---- 交互：点击打开原生详情、长按拖动排序；多选态下点整行切换选中 ---- */
 
+  row.addEventListener("click", () => {
+    if (batchIsSelecting()) batchToggle(t.id);
+  });
   body.addEventListener("click", () => {
+    if (batchIsSelecting()) return;
     void nt.ui.open(t.id);
   });
   body.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      void nt.ui.open(t.id);
+      if (batchIsSelecting()) batchToggle(t.id);
+      else void nt.ui.open(t.id);
     }
   });
 
-  /* ---- 长按 / 鼠标拖动排序（可排序列表） ---- */
-  const isSortable = () => Boolean(front.closest(".task-list[data-sortable]"));
+  /* ---- 长按 / 鼠标拖动排序（可排序列表，选择态下禁用） ---- */
+  const isSortable = () => !batchIsSelecting() && Boolean(front.closest(".task-list[data-sortable]"));
   makeDragSort({
     row,
     handle: front,

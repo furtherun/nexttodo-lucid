@@ -1,0 +1,133 @@
+/* 规划今天对话框（plan-today）样式。 */
+
+.row-folder {
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--nt-text-variant);
+  background: color-mix(in oklab, var(--nt-surface-container) 82%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--nt-primary) 78%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-primary) 14%, var(--nt-surface));
+}
+
+.dlg-dayplan {
+  gap: 4px;
+}
+.dayplan-note {
+  margin: 0;
+  padding: 0 2px 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--nt-text-variant);
+}
+.dayplan-body {
+  min-height: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.dayplan-list {
+  display: flex;
+  flex-direction: column;
+}
+.dayplan-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 2px;
+}
+.dayplan-row + .dayplan-row {
+  border-top: 0.5px solid var(--nt-outline-variant);
+}
+.dayplan-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dayplan-title {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--nt-text);
+  overflow-wrap: anywhere;
+}
+.dayplan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--nt-text-variant);
+}
+.dayplan-acts {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+.dayplan-act {
+  width: 50px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: color-mix(in oklab, var(--nt-surface-container) 88%, transparent);
+  color: var(--nt-text-variant);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.dayplan-act nt-icon {
+  color: inherit;
+}
+.dayplan-act span {
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dayplan-act:active {
+  transform: scale(0.94);
+}
+.dayplan-act:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dayplan-act:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+.dayplan-act.act-today {
+  color: color-mix(in oklab, var(--nt-color-blue) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-blue) 12%, var(--nt-surface));
+}
+.dayplan-act.act-date {
+  color: color-mix(in oklab, var(--nt-color-indigo) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-indigo) 12%, var(--nt-surface));
+}
+.dayplan-act.act-complete {
+  color: color-mix(in oklab, var(--nt-color-green) 82%, var(--nt-text));
+  background: color-mix(in oklab, var(--nt-color-green) 12%, var(--nt-surface));
+}
+

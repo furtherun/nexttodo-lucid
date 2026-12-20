@@ -28,6 +28,7 @@ function emitFrame(srcFile, destName) {
 emitFrame("index.html", "frame-index.html");
 emitFrame("settings.html", "frame-settings.html");
 
-// 对话框（plugin.json 的 dialogs）：preview/frame-dialog-<id>.html，由 mock 的 nt.ui.dialog 加载
+// 后台页（plugin.json 的 background）：preview/frame-background.html（模拟宿主不会自动加载，测试页按需挂）
 const manifest = JSON.parse(readFileSync(join(root, "plugin.json"), "utf8"));
+if (manifest.background) emitFrame(manifest.background, "frame-background.html");
 for (const d of manifest.dialogs ?? []) emitFrame(d.file, `frame-dialog-${d.id}.html`);

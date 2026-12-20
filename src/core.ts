@@ -1,7 +1,7 @@
 import type { Task } from "@nexttodo/plugin";
 
 export type Slot = "morning" | "afternoon" | "evening";
-export type View = "home" | "today" | "plan" | "board";
+export type View = "home" | "today" | "plan" | "board" | "trash";
 /** 月份默认落在哪一天：月初(1) / 月末(last) / 固定某号(day)。 */
 export type MonthDay = { mode: "start" | "end" | "fixed"; day: number };
 export type Stats = { today: number; planned: number; all: number; flagged: number; urgent: number; done: number };
@@ -20,6 +20,15 @@ export const SLOTS: Slot[] = ["morning", "afternoon", "evening"];
 export const SLOTS_KEY = "slots";
 export const MONTHDAY_KEY = "monthDay";
 export const SHOW_EXISTING_KEY = "showExisting";
+export const GRID_KEY = "homeGrid";
+
+/** 首页宫格配置：隐藏了哪些预设宫格、把哪些列表置顶成了宫格，以及所有格子的顺序。 */
+export type GridConfig = {
+  hidden: TileId[];
+  pinned: string[];
+  /** 宫格里所有格子的顺序：预设宫格 id 或置顶列表 id（隐藏的预设也保留位置，重新显示时回到原位）。 */
+  order: string[];
+};
 export const DEFAULT_SLOTS: Record<Slot, string> = { morning: "09:00", afternoon: "14:00", evening: "20:00" };
 export const DEFAULT_MONTHDAY: MonthDay = { mode: "start", day: 1 };
 
@@ -129,24 +138,6 @@ export function cmpStr(a: string, b: string): number {
 }
 
 /** 未完成事项排序：有截止的按日期时间在前，没有截止的按创建时间在后。 */
-export function sortTasks(tasks: Task[]): Task[] {
-  return [...tasks].sort((a, b) => {
-    const ad = a.due?.date;
-    const bd = b.due?.date;
-    if (ad && bd) {
-      if (ad !== bd) return ad < bd ? -1 : 1;
-      return (
-        (a.due?.time ?? "").localeCompare(b.due?.time ?? "") ||
-        cmpStr(a.sort_key ?? "", b.sort_key ?? "") ||
-        cmpStr(a.id, b.id)
-      );
-    }
-    if (ad) return -1;
-    if (bd) return 1;
-    return (a.created_at ?? 0) - (b.created_at ?? 0);
-  });
-}
-
 /** 手动顺序：按事项的 sort_key，用于可拖动排序的列表。 */
 export function sortManual(tasks: Task[]): Task[] {
   return [...tasks].sort((a, b) => cmpStr(a.sort_key ?? "", b.sort_key ?? "") || cmpStr(a.id, b.id));
@@ -229,6 +220,140 @@ export async function readShowExisting(): Promise<boolean> {
   return typeof saved === "boolean" ? saved : true;
 }
 
+const TILE_IDS = new Set<string>(TILES.map((t) => t.id));
+
+/** 把宫格顺序整理成：不重复、包含全部预设宫格、只保留 pinned 里的列表（新置顶的列表接在末尾）。 */
+function normalizeGrid(rawOrder: string[], rawPinned: string[]): { order: string[]; pinned: string[] } {
+  const pinnedSet = new Set<string>();
+  for (const id of rawPinned) {
+    if (typeof id === "string" && id && !TILE_IDS.has(id)) pinnedSet.add(id);
+  }
+  const seen = new Set<string>();
+  const order: string[] = [];
+  const add = (id: string) => {
+    if (!id || seen.has(id)) return;
+    if (TILE_IDS.has(id) || pinnedSet.has(id)) {
+      seen.add(id);
+      order.push(id);
+    }
+  };
+  for (const id of rawOrder) add(id);
+  for (const tile of TILES) add(tile.id);
+  for (const id of rawPinned) add(id);
+  return { order, pinned: order.filter((id) => !TILE_IDS.has(id)) };
+}
+
+/** 以新的宫格顺序生成配置（置顶列表随顺序自动同步：不在顺序里的列表即取消置顶）。 */
+export function withGridOrder(cfg: GridConfig, order: string[]): GridConfig {
+  const norm = normalizeGrid(order, order);
+  return { ...cfg, order: norm.order, pinned: norm.pinned };
+}
+
+/** 宫格配置：隐藏的预设宫格 + 置顶的列表 + 完整顺序（兼容旧版没有 order 的数据）。 */
+export async function readGridConfig(): Promise<GridConfig> {
+  const saved = await nt.storage.get(GRID_KEY);
+  const out: GridConfig = { hidden: [], pinned: [], order: [] };
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+    return withGridOrder(out, []);
+  }
+  const obj = saved as Record<string, unknown>;
+  if (Array.isArray(obj.hidden)) {
+    for (const id of obj.hidden) {
+      if (typeof id === "string" && TILE_IDS.has(id) && !out.hidden.includes(id as TileId)) {
+        out.hidden.push(id as TileId);
+      }
+    }
+  }
+  const rawPinned: string[] = [];
+  if (Array.isArray(obj.pinned)) {
+    for (const id of obj.pinned) {
+      if (typeof id === "string" && id && !rawPinned.includes(id)) rawPinned.push(id);
+    }
+  }
+  const rawOrder: string[] = [];
+  if (Array.isArray(obj.order)) {
+    for (const id of obj.order) {
+      if (typeof id === "string" && id) rawOrder.push(id);
+    }
+  }
+  const norm = normalizeGrid(rawOrder, rawPinned);
+  out.order = norm.order;
+  out.pinned = norm.pinned;
+  return out;
+}
+export async function writeGridConfig(cfg: GridConfig): Promise<void> {
+  const norm = normalizeGrid(cfg.order, cfg.pinned);
+  await nt.storage.set(GRID_KEY, { hidden: [...cfg.hidden], pinned: norm.pinned, order: norm.order });
+}
+
+/** 长按（触屏）/ 按住（鼠标）500ms：不移动就触发；移动、松开或离开会取消。触发后吞掉紧跟着的这一次点击。 */
+export function attachLongPress(el: HTMLElement, onLongPress: () => void, delay = 500): void {
+  let timer = 0;
+  let active = false;
+  let pressed = false;
+  let fired = false;
+  let resetTimer = 0;
+  let startX = 0;
+  let startY = 0;
+  const clear = () => {
+    pressed = false;
+    if (!active) return;
+    active = false;
+    window.clearTimeout(timer);
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    fired = false;
+    window.clearTimeout(resetTimer);
+    pressed = true;
+    active = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    timer = window.setTimeout(() => {
+      if (!active) return;
+      active = false;
+      fired = true;
+      try {
+        void nt.device?.vibrate?.(8)?.catch?.(() => {});
+      } catch {
+        /* ignore */
+      }
+      onLongPress();
+    }, delay);
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!active) return;
+    if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) clear();
+  });
+  const release = () => {
+    clear();
+    // 长按触发后一直按住也不怕：等抬手后的这一次 click 过去再复位
+    if (fired) {
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        fired = false;
+      }, 500);
+    }
+  };
+  el.addEventListener("pointerup", release);
+  el.addEventListener("pointercancel", release);
+  el.addEventListener("pointerleave", release);
+  el.addEventListener(
+    "click",
+    (e) => {
+      if (!fired) return;
+      fired = false;
+      window.clearTimeout(resetTimer);
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
+  el.addEventListener("contextmenu", (e) => {
+    if (pressed || fired) e.preventDefault();
+  });
+}
+
 /* ---------- DOM 小工具 ---------- */
 
 export function iconEl(name: string, size = 18): HTMLElement {
@@ -268,12 +393,15 @@ export type NewTaskOpts = {
   repeat?: boolean;
   /** 新建时排在列表的位置（不传则按应用里的“新事项位置”设置）。 */
   sortKey?: string;
+  /** 标题超过应用上限时，全文放这里（题干被截短后不丢内容）。 */
+  description?: string;
 };
 
 export async function createTask(title: string, opts: NewTaskOpts = {}): Promise<void> {
   const clean = title.trim();
   if (!clean) return;
-  const op: Record<string, unknown> = { op: "task.create", id: nt.id(), title: clean };
+  const id = nt.id();
+  const op: Record<string, unknown> = { op: "task.create", id, title: clean };
   if (opts.folderId) op.folder_id = opts.folderId;
   if (opts.sortKey) op.sort_key = opts.sortKey;
   if (opts.date) {
@@ -290,6 +418,8 @@ export async function createTask(title: string, opts: NewTaskOpts = {}): Promise
   }
   if (opts.flag && !tags.includes(FLAG_TAG)) tags.push(FLAG_TAG);
   if (tags.length) op.tags = tags;
-  await nt.apply([op as never]);
-  await nt.ui.toast(zh ? "已添加" : "Added");
+  const ops: Record<string, unknown>[] = [op];
+  if (opts.description) ops.push({ op: "task.update", id, description: opts.description });
+  await nt.apply(ops as never);
+  await nt.ui.toast(opts.description ? (zh ? "已添加，长文本已存入描述" : "Added — full text saved in the notes") : zh ? "已添加" : "Added");
 }

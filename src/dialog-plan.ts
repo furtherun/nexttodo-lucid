@@ -1,4 +1,5 @@
-import "./style.css";
+import "./dialog-base.css";
+import "./dialog-plan.css";
 import type { Task } from "@nexttodo/plugin";
 import { zh, iconEl, isOpen, emptyEl, todayStr, shortDate, tagsOf } from "./core";
 
